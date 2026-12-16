@@ -1,3 +1,4 @@
+import { reviewScoreSchema, reviewDaySchema } from './business';
 import { z } from 'zod';
 import { roleSchema } from '../enums/role';
 import { geoPointSchema } from './locations';
@@ -10,8 +11,9 @@ import { paginationQuerySchema } from './pagination';
 // ---------------------------------------------------------------------------
 
 export const adminDashboardSchema = z.object({
+  reviewDays: z.array(reviewDaySchema),
   publishedRatings: z.array(
-    z.object({ rating: z.number().int(), count: z.number().int() }),
+    z.object({ rating: reviewScoreSchema, count: z.number().int() }),
   ),
   topAreas: z.array(
     z.object({ name: z.string(), slug: z.string(), count: z.number().int() }),

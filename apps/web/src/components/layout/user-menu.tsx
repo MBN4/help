@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { User } from 'lucide-react';
 import { logout } from '@/lib/api';
 import { useSession, useInvalidateSession } from '@/lib/hooks/use-session';
@@ -52,10 +53,23 @@ export function UserMenu(): React.ReactElement {
         </Link>
       )}
       <Link
-        href="/account"
+        href={
+          user?.role === 'BUSINESS_OWNER' ? '/account/businesses' : '/account'
+        }
         className="flex items-center gap-1.5 hover:text-ink"
       >
-        <User className="h-4 w-4" aria-hidden="true" />
+        {user?.avatarUrl ? (
+          <Image
+            unoptimized
+            src={user.avatarUrl}
+            alt=""
+            width={30}
+            height={30}
+            className="size-[30px] rounded-full object-cover"
+          />
+        ) : (
+          <User className="h-4 w-4" aria-hidden="true" />
+        )}
         <span className="max-w-28 truncate">{user?.name}</span>
       </Link>
       <Button

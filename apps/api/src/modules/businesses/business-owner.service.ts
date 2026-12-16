@@ -1,3 +1,4 @@
+import { reviewAnalytics } from '../../common/review-analytics';
 import { market, validateMarket } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type {
@@ -33,6 +34,9 @@ export class BusinessOwnerService {
     private readonly photosService: PhotosService,
   ) {}
 
+  analytics(userId: string) {
+    return reviewAnalytics(this.prisma, { ownerId: userId });
+  }
   async listMine(userId: string): Promise<BusinessOwnerSummary[]> {
     const where = { ...market, ownerId: userId, deletedAt: null };
     const [businesses, ratings] = await Promise.all([

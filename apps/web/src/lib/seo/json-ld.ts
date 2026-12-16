@@ -65,7 +65,7 @@ function aggregateRatingJsonLd(
     ratingValue: business.aggregates.averageRating,
     reviewCount: business.aggregates.reviewCount,
     bestRating: 5,
-    worstRating: 1,
+    worstRating: 0.5,
   };
 }
 
@@ -119,7 +119,7 @@ export function reviewsJsonLd(
       '@type': 'Rating',
       ratingValue: review.rating,
       bestRating: 5,
-      worstRating: 1,
+      worstRating: 0.5,
     },
     reviewBody: review.body ?? undefined,
     datePublished: review.createdAt,

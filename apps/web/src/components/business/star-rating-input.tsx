@@ -2,107 +2,98 @@
 
 import * as React from 'react';
 import { Star } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils/cn';
 
-/**
- * Whole-star rating input (ratings are stored as integers 1–5). Hovering previews the fill up to that
- * star, selecting plays a small pop on the chosen star, and a word ("Good") follows the preview.
- * Motion is disabled under `prefers-reduced-motion`.
- */
 export function StarRatingInput({
   value,
   onChange,
+  label,
   size = 'md',
 }: {
   value: number;
   onChange: (value: number) => void;
+  label: string;
   size?: 'sm' | 'md';
-}): React.ReactElement {
-  const t = useTranslations('review');
+}) {
   const [hover, setHover] = React.useState(0);
-  const [popped, setPopped] = React.useState(0);
-  const dimension = size === 'sm' ? 'h-5 w-5' : 'h-7 w-7';
   const shown = hover || value;
-
-  function select(star: number): void {
-    onChange(star);
-    setPopped(0);
-    // Re-trigger the CSS animation even when the same star is chosen twice.
-    window.requestAnimationFrame(() => setPopped(star));
+  const buttons = React.useRef<Array<HTMLButtonElement | null>>([]);
+  function navigate(event: React.KeyboardEvent, score: number) {
+    const keys: Record<string, number> = {
+      ArrowUp: score + 0.5,
+      ArrowRight: score + 0.5,
+      ArrowDown: score - 0.5,
+      ArrowLeft: score - 0.5,
+      Home: 0.5,
+      End: 5,
+    };
+    const next = keys[event.key];
+    if (typeof next !== 'number') return;
+    event.preventDefault();
+    const selected = Math.max(0.5, Math.min(5, next));
+    setHover(0);
+    buttons.current[selected * 2 - 1]?.focus();
+    onChange(selected);
   }
-
-  // Roving tabindex radiogroup: only the selected (or first, if none selected) star is in the tab
-  // order, and arrow keys move selection between stars — matching native <input type="radio"> behavior.
-  function handleKeyDown(
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    star: number,
-  ): void {
-    switch (event.key) {
-      case 'ArrowRight':
-      case 'ArrowUp': {
-        event.preventDefault();
-        select(Math.min(5, (value || star) + 1));
-        break;
-      }
-      case 'ArrowLeft':
-      case 'ArrowDown': {
-        event.preventDefault();
-        select(Math.max(1, (value || star) - 1));
-        break;
-      }
-      case 'Enter':
-      case ' ': {
-        event.preventDefault();
-        select(star);
-        break;
-      }
-      default:
-        break;
-    }
-  }
-
   return (
-    <div className="inline-flex items-center gap-3">
+    <div className="inline-flex flex-wrap items-center gap-2">
       <div
-        className="inline-flex items-center gap-1"
         role="radiogroup"
-        onMouseLeave={() => setHover(0)}
+        aria-label={label}
+        className="flex"
+        onPointerLeave={() => setHover(0)}
       >
-        {[1, 2, 3, 4, 5].map((star) => (
-          <button
-            key={star}
-            type="button"
-            role="radio"
-            aria-checked={value === star}
-            aria-label={`${star} star${star > 1 ? 's' : ''}`}
-            tabIndex={value === star || (!value && star === 1) ? 0 : -1}
-            onClick={() => select(star)}
-            onMouseEnter={() => setHover(star)}
-            onFocus={() => setHover(0)}
-            onKeyDown={(event) => handleKeyDown(event, star)}
-            className={cn(
-              'rounded-sm transition-transform duration-150 ease-out hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transform-none',
-              popped === star && 'animate-pop motion-reduce:animate-none',
-            )}
-          >
-            <Star
+        {[1, 2, 3, 4, 5].map((star) => {
+          const fill = Math.max(0, Math.min(1, shown - star + 1));
+          return (
+            <div
+              key={star}
               className={cn(
-                dimension,
-                'transition-colors duration-150',
-                star <= shown
-                  ? 'fill-star-gold text-star-gold'
-                  : 'text-muted-foreground/40',
+                'relative flex transition-transform motion-reduce:transition-none',
+                size === 'sm' ? 'h-9 w-8' : 'h-11 w-10',
+                hover && Math.ceil(hover) === star && 'scale-110',
               )}
-            />
-          </button>
-        ))}
+            >
+              <Star
+                aria-hidden
+                className="absolute inset-0 m-auto h-full w-full p-0.5 text-muted-foreground/40"
+              />
+              <Star
+                aria-hidden
+                className="absolute inset-0 h-full w-full fill-star-gold p-0.5 text-star-gold"
+                style={{ clipPath: `inset(0 ${100 - fill * 100}% 0 0)` }}
+              />
+              {[star - 0.5, star].map((score) => (
+                <button
+                  type="button"
+                  key={score}
+                  role="radio"
+                  aria-checked={value === score}
+                  aria-label={`${score} star${score === 1 ? '' : 's'}`}
+                  tabIndex={score === (value || 0.5) ? 0 : -1}
+                  ref={(button) => {
+                    buttons.current[score * 2 - 1] = button;
+                  }}
+                  className="relative h-full w-1/2 touch-manipulation rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'touch') setHover(score);
+                  }}
+                  onKeyDown={(e) => navigate(e, score)}
+                  onClick={() => {
+                    setHover(0);
+                    onChange(score);
+                  }}
+                />
+              ))}
+            </div>
+          );
+        })}
       </div>
       <span
-        aria-hidden="true"
-        className="min-w-16 text-sm font-medium text-ink transition-opacity duration-150"
+        aria-hidden
+        className="min-w-8 text-sm font-bold tabular-nums text-ink"
       >
-        {shown > 0 ? t(`ratingWord${shown}` as 'ratingWord1') : ''}
+        {shown ? shown.toFixed(1) : '—'}
       </span>
     </div>
   );

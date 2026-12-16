@@ -39,7 +39,21 @@ export const businessFeatureSchema = z.object({
 });
 export type BusinessFeatureRef = z.infer<typeof businessFeatureSchema>;
 
+// Counts in half-star steps, from 0.5 through 5.
+export const reviewDaySchema = z.object({
+  day: z.string(),
+  scores: z.array(z.number().int().nonnegative()).length(10),
+});
+export type ReviewDay = z.infer<typeof reviewDaySchema>;
+export const reviewScoreSchema = z.number().min(0.5).max(5).multipleOf(0.5);
+export const reviewScores = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5] as const;
 export const ratingBreakdownSchema = z.object({
+  0.5: z.number().int().optional(),
+  1.5: z.number().int().optional(),
+  2.5: z.number().int().optional(),
+  3.5: z.number().int().optional(),
+  4.5: z.number().int().optional(),
+
   1: z.number().int(),
   2: z.number().int(),
   3: z.number().int(),
@@ -122,15 +136,12 @@ export const businessProfileSchema = z.object({
 export type BusinessProfile = z.infer<typeof businessProfileSchema>;
 
 /** Category-specific sub-rating dimensions, e.g. `{ food: 4, service: 5 }` — see docs/11-reviews-trust-safety.md. */
-export const subRatingsSchema = z.record(
-  z.string(),
-  z.number().int().min(1).max(5),
-);
+export const subRatingsSchema = z.record(z.string(), reviewScoreSchema);
 export type SubRatings = z.infer<typeof subRatingsSchema>;
 
 export const businessReviewSchema = z.object({
   id: z.string().uuid(),
-  rating: z.number().int(),
+  rating: reviewScoreSchema,
   subRatings: subRatingsSchema.nullable(),
   title: z.string().nullable(),
   body: z.string().nullable(),
@@ -179,7 +190,7 @@ export type HomeDiscovery = z.infer<typeof homeDiscoverySchema>;
  */
 export const recentActivityItemSchema = z.object({
   id: z.string().uuid(),
-  rating: z.number().int(),
+  rating: reviewScoreSchema,
   title: z.string().nullable(),
   body: z.string().nullable(),
   createdAt: z.string(),

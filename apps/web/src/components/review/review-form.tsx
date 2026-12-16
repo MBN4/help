@@ -90,15 +90,26 @@ export function ReviewForm({
       </h3>
 
       <div className="space-y-1.5">
-        <Label>{t('yourRating')}</Label>
-        <StarRatingInput value={rating} onChange={setRating} />
+        <Label className="block">{t('yourRating')}</Label>
+        <StarRatingInput
+          label={t('yourRating')}
+          value={rating}
+          onChange={setRating}
+        />
+        <p className="text-xs text-muted-foreground">
+          Select the left half of a star for half a point.
+        </p>
       </div>
 
       {dimensions.map((dimension) => (
-        <div key={dimension} className="flex items-center justify-between">
+        <div
+          key={dimension}
+          className="flex flex-wrap items-center justify-between"
+        >
           <Label>{t(subRatingLabelKey(dimension))}</Label>
           <StarRatingInput
             size="sm"
+            label={t(subRatingLabelKey(dimension))}
             value={subRatings[dimension] ?? 0}
             onChange={(value) =>
               setSubRatings((current) => ({ ...current, [dimension]: value }))

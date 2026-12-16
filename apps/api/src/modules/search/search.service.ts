@@ -129,8 +129,14 @@ export class SearchService {
       Prisma.sql`b."deletedAt" IS NULL`,
     ];
     if (query.q) {
+      // Prefix matching keeps search-as-you-type working: "bir" finds "Biryani" before the word is complete.
+      const prefix = prefixTsQuery(query.q);
+      const contains = '%' + query.q.replace(/[\\%_]/g, '\\$&') + '%';
       conditions.push(
-        Prisma.sql`(b."searchVector" @@ plainto_tsquery('english', ${query.q}) OR similarity(b."name", ${query.q}) > 0.3)`,
+        Prisma.sql`(b."searchVector" @@ plainto_tsquery('english', ${query.q})
+          OR similarity(b."name", ${query.q}) > 0.3
+          OR b."name" ILIKE ${contains}
+          ${prefix ? Prisma.sql`OR b."searchVector" @@ to_tsquery('simple', ${prefix})` : Prisma.empty})`,
       );
     }
     if (categoryIds) {
@@ -494,4 +500,10 @@ export class SearchService {
           : null,
     };
   }
+}
+
+/** "chicken bir" → "chicken:* & bir:*". Only letters/digits survive, so the result is always valid tsquery syntax. */
+export function prefixTsQuery(q: string): string | null {
+  const words = q.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.length ? words.map((w) => w + ':*').join(' & ') : null;
 }

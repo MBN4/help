@@ -16,7 +16,8 @@ import {
   Store,
   Reply,
 } from 'lucide-react';
-import { getMyOwnedBusinesses } from '@/lib/api';
+import { ReviewCharts } from '@/components/analytics/review-charts';
+import { getOwnerAnalytics, getMyOwnedBusinesses } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { useSession } from '@/lib/hooks/use-session';
 import { listingImage } from '@/lib/utils/listing-image';
@@ -34,6 +35,30 @@ export default function AccountBusinessesPage(): React.ReactElement {
     queryKey: ['my-owned-businesses', user?.id],
     queryFn: async () => (await getMyOwnedBusinesses()).data,
   });
+  const analytics = useQuery({
+    queryKey: ['owner-analytics', user?.id],
+    queryFn: getOwnerAnalytics,
+    enabled: !!user,
+  });
+  function showListings(next: string) {
+    setFilter(next);
+    setSearch('');
+    const section = document.getElementById('listings');
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
+    });
+  }
+  React.useEffect(() => {
+    if (
+      data &&
+      analytics.data &&
+      ['#listings', '#analytics'].includes(window.location.hash)
+    )
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [data, analytics.data]);
   if (isLoading) return <Skeleton className="h-72 w-full" />;
   if (!data)
     return (
@@ -53,36 +78,78 @@ export default function AccountBusinessesPage(): React.ReactElement {
       icon: Store,
       value: `${published} / ${data.length}`,
       label: 'Published listings',
+      filter: 'Published',
     },
     {
       icon: Star,
       value: reviews ? (rating / reviews).toFixed(1) : '—',
       label: 'Average rating',
+      filter: 'Highest rated',
     },
-    { icon: MessagesSquare, value: reviews, label: 'Published reviews' },
-    { icon: Reply, value: unanswered, label: 'Awaiting reply' },
+    {
+      icon: MessagesSquare,
+      value: reviews,
+      label: 'Published reviews',
+      filter: 'Most reviewed',
+    },
+    {
+      icon: Reply,
+      value: unanswered,
+      label: 'Awaiting reply',
+      filter: 'Awaiting reply',
+    },
   ];
   const visible = data.filter(
     (b) =>
       (filter === 'All' ||
-        (filter === 'Awaiting reply'
-          ? b.unanswered > 0
-          : b.status !== 'PUBLISHED')) &&
+        (filter === 'Published'
+          ? b.status === 'PUBLISHED'
+          : filter === 'Unpublished'
+            ? b.status !== 'PUBLISHED'
+            : filter === 'Awaiting reply'
+              ? b.unanswered > 0
+              : b.reviewCount > 0)) &&
       [b.name, b.category, b.city]
         .join(' ')
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   );
+  if (filter === 'Highest rated')
+    visible.sort((a, b) => (b.averageRating ?? 0) - (a.averageRating ?? 0));
+  if (filter === 'Most reviewed')
+    visible.sort((a, b) => b.reviewCount - a.reviewCount);
   return (
     <div className="owner-dashboard space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-brand-600">
-            Biznes for owners
-          </p>
-          <h1 className="text-3xl font-extrabold">{t('dashboardTitle')}</h1>
+      <div className="owner-cover flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          {user?.avatarUrl ? (
+            <Image
+              unoptimized
+              src={user.avatarUrl}
+              width={60}
+              height={60}
+              alt=""
+              className="size-14 rounded-full object-cover"
+            />
+          ) : (
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15">
+              <Store size={27} />
+            </span>
+          )}
+          <div>
+            <p className="mb-1 text-xs font-bold uppercase tracking-widest text-amber-200">
+              Owner dashboard · Lahore
+            </p>
+            <h1 className="text-3xl font-extrabold">{t('dashboardTitle')}</h1>
+            <p className="mt-1 text-sm text-white/80">
+              {user?.name} ·{' '}
+              <Link className="underline" href="/account/edit">
+                Edit profile
+              </Link>
+            </p>
+          </div>
         </div>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="bg-white text-slate-900">
           <Link href="/search">
             <Search />
             Find a listing to claim
@@ -101,14 +168,32 @@ export default function AccountBusinessesPage(): React.ReactElement {
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {stats.map((item, i) => (
-              <div className={`metric metric-${i}`} key={item.label}>
+              <button
+                type="button"
+                className={`metric metric-${i}`}
+                key={item.label}
+                onClick={() => showListings(item.filter)}
+                aria-controls="listings"
+              >
+                <ArrowUpRight className="absolute right-3 top-4" size={17} />
                 <item.icon size={21} />
                 <strong className="mt-3 block text-3xl tracking-tight">
                   {item.value}
                 </strong>
                 <span className="text-sm font-medium">{item.label}</span>
-              </div>
+              </button>
             ))}
+          </div>
+          <div id="analytics" className="scroll-mt-44">
+            {analytics.data ? (
+              <ReviewCharts days={analytics.data} />
+            ) : analytics.isError ? (
+              <Button variant="outline" onClick={() => analytics.refetch()}>
+                Retry analytics
+              </Button>
+            ) : (
+              <Skeleton className="h-72" />
+            )}
           </div>
           {reviews > 0 && (
             <div className="owner-progress">
@@ -135,17 +220,34 @@ export default function AccountBusinessesPage(): React.ReactElement {
             </div>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
-              {['All', 'Awaiting reply', 'Unpublished'].map((f) => (
-                <button
-                  key={f}
-                  aria-pressed={filter === f}
-                  onClick={() => setFilter(f)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium transition aria-pressed:bg-white aria-pressed:shadow-sm"
-                >
-                  {f}
-                </button>
-              ))}
+            <div
+              id="listings"
+              tabIndex={-1}
+              className="w-full scroll-mt-44 space-y-3 outline-none"
+            >
+              <h2 className="text-xl font-bold" aria-live="polite">
+                {filter === 'All' ? 'Manage listings' : filter} ·{' '}
+                {visible.length}
+              </h2>
+              <div className="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
+                {[
+                  'All',
+                  'Published',
+                  'Highest rated',
+                  'Most reviewed',
+                  'Awaiting reply',
+                  'Unpublished',
+                ].map((f) => (
+                  <button
+                    key={f}
+                    aria-pressed={filter === f}
+                    onClick={() => setFilter(f)}
+                    className="rounded-lg px-3 py-2 text-sm font-medium transition aria-pressed:bg-white aria-pressed:shadow-sm"
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
             </div>
             <label className="relative w-full sm:w-64">
               <Search

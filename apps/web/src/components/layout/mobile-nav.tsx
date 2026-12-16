@@ -10,7 +10,7 @@ import { useSession } from '@/lib/hooks/use-session';
 export function MobileNav(): React.ReactElement {
   const t = useTranslations('nav');
   const pathname = usePathname();
-  const { isAuthenticated } = useSession();
+  const { user, isAuthenticated } = useSession();
 
   const items = [
     { href: '/', label: t('home'), icon: Home, active: pathname === '/' },
@@ -27,7 +27,12 @@ export function MobileNav(): React.ReactElement {
       active: pathname.startsWith(`/${DEFAULT_CITY_SLUG}`),
     },
     {
-      href: isAuthenticated ? '/account' : '/login',
+      href:
+        user?.role === 'BUSINESS_OWNER'
+          ? '/account/businesses'
+          : isAuthenticated
+            ? '/account'
+            : '/login',
       label: isAuthenticated ? t('account') : t('login'),
       icon: User,
       active: pathname.startsWith('/account'),

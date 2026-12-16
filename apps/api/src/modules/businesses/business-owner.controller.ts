@@ -57,6 +57,10 @@ export class BusinessOwnerController {
     private readonly editSuggestionsService: EditSuggestionsService,
   ) {}
 
+  @Get('owned/analytics')
+  analytics(@CurrentUser('id') userId: string) {
+    return this.businessOwnerService.analytics(userId);
+  }
   @Get('owned/mine')
   listMine(@CurrentUser('id') userId: string): Promise<BusinessOwnerSummary[]> {
     return this.businessOwnerService.listMine(userId);

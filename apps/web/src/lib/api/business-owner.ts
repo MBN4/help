@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  reviewDaySchema,
   businessManageProfileSchema,
   businessOwnerSummarySchema,
   businessReviewSchema,
@@ -16,6 +17,11 @@ import {
 } from '@biznes/shared';
 import { apiRequest } from './client';
 
+export async function getOwnerAnalytics() {
+  return (
+    await apiRequest('/businesses/owned/analytics', z.array(reviewDaySchema))
+  ).data;
+}
 export async function getMyOwnedBusinesses() {
   return apiRequest(
     '/businesses/owned/mine',

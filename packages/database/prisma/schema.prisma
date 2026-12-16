@@ -361,7 +361,7 @@ model Review {
   business     Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
   userId       String
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  rating       Int
+  rating       Float
   /// Category-specific sub-ratings, e.g. {"food":4,"service":5} — keys vary per business category
   /// (see docs/11-reviews-trust-safety.md); intentionally not fixed columns since the set of
   /// dimensions differs per category and isn't queried/filtered on in SQL anywhere.

@@ -6,6 +6,12 @@ Biznes helps people find restaurants, cafés, street food and other food places 
 
 Search by dish, food category or Lahore area. The local seed provides nine example listings across eight areas. These are fictional demos with sample reviews and illustrations. Keep them out of production. Existing records outside Lahore or outside the food categories stay in the database and are excluded from discovery. CSV imports require Lahore and a direct child of Food & Dining other than Catering.
 
+## Customer profiles and ratings
+
+Open [Edit profile](http://localhost:3000/account/edit) to change your public name, photo or bio. Phone numbers are private. Select either half of a star or use arrow keys to rate from 0.5 to 5. Overall and category scores use the same scale.
+
+For an existing installation, run `pnpm --filter @biznes/database exec prisma migrate deploy` and `pnpm --filter @biznes/database db:generate` before starting the updated app. The migration preserves whole-star reviews.
+
 ## Adding a restaurant during a visit
 
 1. Sign in as an administrator and open [Add restaurant](http://localhost:3000/admin/businesses/new) from the dashboard or Businesses page. Search for the branch first to avoid duplicates.

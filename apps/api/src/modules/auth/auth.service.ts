@@ -213,6 +213,7 @@ export function serializeUser(user: User): AuthUser {
     id: user.id,
     email: user.email,
     name: user.name,
+    phone: user.phone,
     bio: user.bio,
     avatarUrl: user.avatarUrl,
     role: user.role,

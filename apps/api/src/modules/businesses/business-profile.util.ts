@@ -68,7 +68,7 @@ export async function getBusinessAggregates(
   let reviewCount = 0;
   let ratingSum = 0;
   for (const group of grouped) {
-    const rating = group.rating as 1 | 2 | 3 | 4 | 5;
+    const rating = group.rating as keyof RatingBreakdown;
     ratingBreakdown[rating] = group._count._all;
     reviewCount += group._count._all;
     ratingSum += rating * group._count._all;

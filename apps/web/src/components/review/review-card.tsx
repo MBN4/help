@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { BadgeCheck, ThumbsUp } from 'lucide-react';
 import type { BusinessReview } from '@biznes/shared';
@@ -24,12 +25,23 @@ export function ReviewCard({
   return (
     <article className="space-y-2 border-b border-border py-5 last:border-0">
       <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-100 font-display text-lg font-bold text-brand-700"
-        >
-          {review.userName.trim().charAt(0).toUpperCase()}
-        </span>
+        {review.userAvatarUrl ? (
+          <Image
+            unoptimized
+            src={review.userAvatarUrl}
+            width={44}
+            height={44}
+            alt=""
+            className="h-11 w-11 rounded-full object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-100 font-display text-lg font-bold text-brand-700"
+          >
+            {review.userName.trim().charAt(0).toUpperCase()}
+          </span>
+        )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Link
@@ -49,6 +61,7 @@ export function ReviewCard({
       </div>
       <div className="flex items-center gap-2">
         <RatingBadge rating={review.rating} />
+        <strong className="text-sm">{review.rating.toFixed(1)}</strong>
         <time
           dateTime={review.createdAt}
           className="text-sm text-muted-foreground"

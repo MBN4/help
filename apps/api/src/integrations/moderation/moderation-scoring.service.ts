@@ -147,19 +147,19 @@ export class ModerationScoringService {
     return SPAM_PHRASE_PATTERNS.some((pattern) => pattern.test(text));
   }
 
-  /** A sudden wave of extreme (1 or 5 star) ratings on one business, with this review also extreme —
+  /** A sudden wave of extreme (at most 1 or exactly 5 star) ratings on one business, with this review also extreme —
    * targets the "review-bombing" scenario rather than organic rating variance. */
   private async checkReviewBombing(ctx: ScoringContext): Promise<boolean> {
     if (ctx.targetType !== 'REVIEW' || !ctx.businessId || ctx.rating == null) {
       return false;
     }
-    if (ctx.rating !== 1 && ctx.rating !== 5) return false;
+    if (ctx.rating > 1 && ctx.rating !== 5) return false;
 
     const count = await this.prisma.review.count({
       where: {
         businessId: ctx.businessId,
         id: { not: ctx.targetId },
-        rating: { in: [1, 5] },
+        rating: { in: [0.5, 1, 5] },
         createdAt: { gt: new Date(Date.now() - REVIEW_BOMBING_WINDOW_MS) },
       },
     });

@@ -72,17 +72,28 @@ export class UsersService {
     userId: string,
     input: UpdateProfileRequest,
   ): Promise<AuthUser> {
-    const user = await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.bio !== undefined ? { bio: input.bio } : {}),
-        ...(input.avatarUrl !== undefined
-          ? { avatarUrl: input.avatarUrl }
-          : {}),
-      },
-    });
-    return serializeUser(user);
+    try {
+      const user = await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          phone: input.phone,
+          ...(input.name !== undefined ? { name: input.name } : {}),
+          ...(input.bio !== undefined ? { bio: input.bio } : {}),
+          ...(input.avatarUrl !== undefined
+            ? { avatarUrl: input.avatarUrl }
+            : {}),
+        },
+      });
+      return serializeUser(user);
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'P2002')
+        throw new AppException(
+          409,
+          'CONFLICT',
+          'This phone number is unavailable.',
+        );
+      throw error;
+    }
   }
 
   async myReviews(

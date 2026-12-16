@@ -62,7 +62,17 @@ function LoginForm(): React.ReactElement {
         return;
       }
       await invalidateSession();
-      router.push(returnTo && returnTo.startsWith('/') ? returnTo : '/');
+      const home =
+        data.user.role === 'BUSINESS_OWNER'
+          ? '/account/businesses'
+          : data.user.role === 'ADMIN'
+            ? '/admin'
+            : '/';
+      router.push(
+        returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//')
+          ? returnTo
+          : home,
+      );
     } catch (err) {
       setError(t(authErrorKey(err)));
       setPending(false);

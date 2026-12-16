@@ -1240,9 +1240,7 @@ unchanged: no Yelp logo, fonts, wording or exact red.
   bar, and swapping panels would hide the review form and crawlable content.
 - **No review quote / feature bullets / extra tags on result rows** — not in `BusinessSummary`; adding them
   needs an API change, out of scope.
-- **No "Add photo" on the profile** — no upload endpoint outside the review form.
-- **No half-star rating input** — ratings are integers 1–5 end to end. Half-star hover would imply a value
-  that cannot be stored; it needs a schema/API decision first.
+- Profile photo uploads and half-star ratings were added after this phase.
 - **No `loading.tsx` on routes that call `notFound()`** — it makes real 404s return 200 (soft 404s). Caught
   by the "unknown business slug renders a 404" e2e test; only the search route has a loading skeleton.
 - Hero slides use gradients, not photos (no licensed image available). No marker hover on search results

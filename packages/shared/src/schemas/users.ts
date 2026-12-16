@@ -1,3 +1,4 @@
+import { reviewScoreSchema } from './business';
 import { z } from 'zod';
 
 /** Public reviewer profile (Phase 8) — see docs/11-reviews-trust-safety.md. `isVerifiedReviewer` is always
@@ -6,7 +7,7 @@ export const publicUserProfileReviewSchema = z.object({
   id: z.string().uuid(),
   businessName: z.string(),
   businessSlug: z.string(),
-  rating: z.number().int(),
+  rating: reviewScoreSchema,
   title: z.string().nullable(),
   body: z.string().nullable(),
   createdAt: z.string(),
