@@ -6,19 +6,14 @@ import { useTranslations } from 'next-intl';
 import {
   createArea,
   createCategory,
-  createCity,
   createFeature,
-  createProvince,
   deleteArea,
   deleteCategory,
-  deleteCity,
   deleteFeature,
-  deleteProvince,
   getAreas,
   getCategoryTree,
   getCities,
   getFeatures,
-  getProvinces,
   updateArea,
   updateCategory,
 } from '@/lib/api';
@@ -39,14 +34,14 @@ function CategoriesSection(): React.ReactElement {
   const t = useTranslations('admin');
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({
-    queryKey: ['categories'],
-    queryFn: getCategoryTree,
+    queryKey: ['category-tree'],
+    queryFn: async () => (await getCategoryTree()).data,
   });
   const [name, setName] = React.useState('');
 
   const invalidate = (): Promise<void> =>
     queryClient
-      .invalidateQueries({ queryKey: ['categories'] })
+      .invalidateQueries({ queryKey: ['category-tree'] })
       .then(() => undefined);
   const createMutation = useMutation({
     mutationFn: () => createCategory({ name, slug: slugify(name) }),
@@ -68,7 +63,7 @@ function CategoriesSection(): React.ReactElement {
   if (isLoading) return <Skeleton className="h-40 w-full" />;
 
   const flat: { id: string; name: string; order: number; isChild: boolean }[] =
-    (data?.data ?? []).flatMap((node, i) => [
+    (data ?? []).flatMap((node, i) => [
       { id: node.id, name: node.name, order: i, isChild: false },
       ...node.children.map((c, j) => ({
         id: c.id,
@@ -140,185 +135,6 @@ function CategoriesSection(): React.ReactElement {
   );
 }
 
-function ProvincesSection(): React.ReactElement {
-  const t = useTranslations('admin');
-  const queryClient = useQueryClient();
-  const { data, isLoading } = useQuery({
-    queryKey: ['provinces'],
-    queryFn: getProvinces,
-  });
-  const [name, setName] = React.useState('');
-  const invalidate = (): Promise<void> =>
-    queryClient
-      .invalidateQueries({ queryKey: ['provinces'] })
-      .then(() => undefined);
-  const createMutation = useMutation({
-    mutationFn: () => createProvince({ name, slug: slugify(name) }),
-    onSuccess: () => {
-      setName('');
-      return invalidate();
-    },
-  });
-  const deleteMutation = useMutation({
-    mutationFn: deleteProvince,
-    onSuccess: invalidate,
-  });
-
-  if (isLoading) return <Skeleton className="h-32 w-full" />;
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('taxonomy.provinces')}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="flex gap-2">
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t('taxonomy.name')}
-          />
-          <Button
-            size="sm"
-            onClick={() => createMutation.mutate()}
-            disabled={!name}
-          >
-            {t('taxonomy.add')}
-          </Button>
-        </div>
-        <ul className="space-y-1">
-          {(data?.data ?? []).map((p) => (
-            <li
-              key={p.id}
-              className="flex items-center justify-between text-sm"
-            >
-              <span>{p.name}</span>
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => deleteMutation.mutate(p.id)}
-              >
-                {t('taxonomy.delete')}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
-  );
-}
-
-function CitiesSection(): React.ReactElement {
-  const t = useTranslations('admin');
-  const queryClient = useQueryClient();
-  const { data: provincesData } = useQuery({
-    queryKey: ['provinces'],
-    queryFn: getProvinces,
-  });
-  const { data, isLoading } = useQuery({
-    queryKey: ['cities'],
-    queryFn: () => getCities(),
-  });
-  const [name, setName] = React.useState('');
-  const [provinceId, setProvinceId] = React.useState('');
-  const [lat, setLat] = React.useState('');
-  const [lng, setLng] = React.useState('');
-  const invalidate = (): Promise<void> =>
-    queryClient
-      .invalidateQueries({ queryKey: ['cities'] })
-      .then(() => undefined);
-  const createMutation = useMutation({
-    mutationFn: () =>
-      createCity({
-        name,
-        slug: slugify(name),
-        provinceId,
-        centroid:
-          lat && lng ? { lat: Number(lat), lng: Number(lng) } : undefined,
-      }),
-    onSuccess: () => {
-      setName('');
-      setLat('');
-      setLng('');
-      return invalidate();
-    },
-  });
-  const deleteMutation = useMutation({
-    mutationFn: deleteCity,
-    onSuccess: invalidate,
-  });
-
-  if (isLoading) return <Skeleton className="h-32 w-full" />;
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('taxonomy.cities')}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="flex flex-wrap gap-2">
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t('taxonomy.name')}
-            className="w-40"
-          />
-          <select
-            className="rounded-md border border-input bg-background px-2 text-sm"
-            value={provinceId}
-            onChange={(e) => setProvinceId(e.target.value)}
-          >
-            <option value="">{t('taxonomy.selectProvince')}</option>
-            {(provincesData?.data ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-          <Input
-            value={lat}
-            onChange={(e) => setLat(e.target.value)}
-            placeholder="lat"
-            className="w-24"
-          />
-          <Input
-            value={lng}
-            onChange={(e) => setLng(e.target.value)}
-            placeholder="lng"
-            className="w-24"
-          />
-          <Button
-            size="sm"
-            onClick={() => createMutation.mutate()}
-            disabled={!name || !provinceId}
-          >
-            {t('taxonomy.add')}
-          </Button>
-        </div>
-        <ul className="space-y-1">
-          {(data?.data ?? []).map((c) => (
-            <li
-              key={c.id}
-              className="flex items-center justify-between text-sm"
-            >
-              <span>
-                {c.name} ({c.provinceName})
-              </span>
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => deleteMutation.mutate(c.id)}
-              >
-                {t('taxonomy.delete')}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
-  );
-}
-
 function AreasSection(): React.ReactElement {
   const t = useTranslations('admin');
   const queryClient = useQueryClient();
@@ -326,12 +142,11 @@ function AreasSection(): React.ReactElement {
     queryKey: ['cities'],
     queryFn: () => getCities(),
   });
-  const [cityId, setCityId] = React.useState('');
-  const selectedCity = (citiesData?.data ?? []).find((c) => c.id === cityId);
-
+  const selectedCity = citiesData?.data[0];
+  const cityId = selectedCity?.id ?? '';
   const { data, isLoading } = useQuery({
     queryKey: ['areas', selectedCity?.slug],
-    queryFn: () => getAreas(selectedCity?.slug ?? ''),
+    queryFn: async () => (await getAreas(selectedCity?.slug ?? '')).data,
     enabled: !!selectedCity,
   });
 
@@ -370,23 +185,7 @@ function AreasSection(): React.ReactElement {
         <CardTitle>{t('taxonomy.areas')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <select
-          className="w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm"
-          value={cityId}
-          onChange={(e) => {
-            setCityId(e.target.value);
-            setEditingId(null);
-          }}
-          data-testid="taxonomy-areas-city-select"
-        >
-          <option value="">{t('taxonomy.selectCity')}</option>
-          {(citiesData?.data ?? []).map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-
+        <p>Lahore, Punjab</p>{' '}
         {!selectedCity ? (
           <p className="text-sm text-muted-foreground">
             {t('taxonomy.selectCityPrompt')}
@@ -412,7 +211,7 @@ function AreasSection(): React.ReactElement {
               </Button>
             </div>
             <ul className="space-y-1">
-              {(data?.data ?? []).map((a) => (
+              {(data ?? []).map((a) => (
                 <li
                   key={a.id}
                   className="flex items-center justify-between gap-2 text-sm"
@@ -559,8 +358,7 @@ export default function AdminTaxonomyPage(): React.ReactElement {
       <h1 className="text-2xl font-semibold">{t('taxonomy.title')}</h1>
       <div className="grid gap-4 lg:grid-cols-2">
         <CategoriesSection />
-        <ProvincesSection />
-        <CitiesSection />
+
         <AreasSection />
         <FeaturesSection />
       </div>

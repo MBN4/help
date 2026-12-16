@@ -1,3 +1,13 @@
+const foodImages: Record<string, string> = {
+  'fort-road-karahi': 'karahi',
+  'gawalmandi-bbq': 'bbq',
+  'anarkali-nashta': 'breakfast',
+  'johar-town-burgers': 'burgers',
+  'gulberg-bakehouse': 'bakery',
+  'liberty-falooda': 'desserts',
+  'model-town-chai': 'chai',
+  'dha-biryani-house': 'biryani',
+};
 // Only replace the stock URLs used by the demo seed. Leave uploaded photos untouched.
 export function listingImage(url: string): string {
   const match =
@@ -5,6 +15,7 @@ export function listingImage(url: string): string {
       url,
     );
   const slug = match?.[1];
+  if (slug && foodImages[slug]) return `/food/${foodImages[slug]}.webp`;
   if (
     !slug ||
     ![

@@ -35,7 +35,7 @@ function seedBusiness(
   const slug = `e2e-wa-${label}-${suffix}`;
   const name = `E2E Contact Test ${label} ${suffix}`;
   const [categoryId, provinceId, cityId, areaId] = psql(
-    `SELECT "categoryId", "provinceId", "cityId", "areaId" FROM "Business" LIMIT 1;`,
+    `SELECT "categoryId", "provinceId", "cityId", "areaId" FROM "Business" WHERE slug='lahore-fort-cafe' LIMIT 1;`,
   ).split('|');
   const sqlOrNull = (value: string | null): string =>
     value ? `'${value}'` : 'NULL';

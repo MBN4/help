@@ -87,6 +87,11 @@ export default function AdminBusinessesPage(): React.ReactElement {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{t('businesses.title')}</h1>
+        {isAdmin && (
+          <Button asChild>
+            <Link href="/admin/businesses/new">+ Add restaurant</Link>
+          </Button>
+        )}
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <Input
             placeholder={t('businesses.search')}

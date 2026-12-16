@@ -3,10 +3,10 @@ import { test, expect } from '@playwright/test';
 test('business profile renders header, directions link, hours, and LocalBusiness JSON-LD', async ({
   page,
 }) => {
-  await page.goto('/business/karachi-biryani-house');
+  await page.goto('/business/dha-biryani-house');
 
   await expect(
-    page.getByRole('heading', { name: 'Karachi Biryani House' }),
+    page.getByRole('heading', { name: 'DHA Biryani House' }),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: /get directions/i }),

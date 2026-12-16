@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type {
   ConfirmPhotoRequest,
@@ -48,7 +49,12 @@ export class PhotosService {
   ): Promise<UploadedPhoto> {
     if (input.businessId) {
       const business = await this.prisma.business.findFirst({
-        where: { id: input.businessId, status: 'PUBLISHED', deletedAt: null },
+        where: {
+          id: input.businessId,
+          ...market,
+          status: 'PUBLISHED',
+          deletedAt: null,
+        },
         select: { id: true },
       });
       if (!business) {
@@ -57,7 +63,7 @@ export class PhotosService {
     }
     if (input.reviewId) {
       const review = await this.prisma.review.findFirst({
-        where: { id: input.reviewId, userId },
+        where: { id: input.reviewId, userId, business: market },
         select: { id: true },
       });
       if (!review) {

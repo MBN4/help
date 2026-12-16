@@ -1,12 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { getCategoryTree, getCities } from '@/lib/api';
+import { getCategoryTree, getAreas } from '@/lib/api';
 import { DEFAULT_CITY_SLUG } from '@/lib/constants';
 
 export async function Footer(): Promise<React.ReactElement> {
-  const [t, { data: cities }, { data: categories }] = await Promise.all([
+  const [t, { data: areas }, { data: categories }] = await Promise.all([
     getTranslations('footer'),
-    getCities(),
+    getAreas(DEFAULT_CITY_SLUG),
     getCategoryTree(),
   ]);
   const year = new Date().getFullYear();
@@ -21,7 +21,14 @@ export async function Footer(): Promise<React.ReactElement> {
           <Link href="/" className="font-display text-lg font-bold text-ink">
             Biznes<span className="text-brand-600">.</span>
           </Link>
-          <p className="mt-2 text-muted-foreground">{t('madeInPakistan')}</p>
+          <p className="mt-2 text-muted-foreground">
+            {t('madeInPakistan')}
+            {process.env.NODE_ENV === 'development' && (
+              <span className="mt-2 block">
+                Demo guide · Sample listings, images and reviews
+              </span>
+            )}
+          </p>
         </div>
 
         <nav aria-label={t('about')} className="flex flex-col gap-2">
@@ -78,13 +85,13 @@ export async function Footer(): Promise<React.ReactElement> {
           {t('browseCities')}
         </h2>
         <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {cities.map((city) => (
-            <li key={city.id}>
+          {areas.map((area) => (
+            <li key={area.id}>
               <Link
-                href={`/${city.slug}`}
+                href={`/search?area=${area.slug}`}
                 className="text-muted-foreground hover:text-ink hover:underline"
               >
-                {city.name}
+                {area.name}
               </Link>
             </li>
           ))}

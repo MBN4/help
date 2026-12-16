@@ -1,18 +1,18 @@
 import { MapPin, Search, Star } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { getCategoryTree, getCities } from '@/lib/api';
+import { getCategoryTree } from '@/lib/api';
 import { DEFAULT_CITY_SLUG } from '@/lib/constants';
 import { HeaderShell } from './header-shell';
-import { LocationPicker } from './location-picker';
+
 import { UserMenu } from './user-menu';
 import { CategoryBar } from './category-bar';
 import { SearchBar } from '@/components/search/search-bar';
 
 export async function Header(): Promise<React.ReactElement> {
-  const [t, { data: cities }, { data: categories }] = await Promise.all([
+  const [t, { data: categories }] = await Promise.all([
     getTranslations('nav'),
-    getCities(),
+
     getCategoryTree(),
   ]);
 
@@ -57,10 +57,6 @@ export async function Header(): Promise<React.ReactElement> {
         >
           <Search className="h-4 w-4" aria-hidden="true" />
         </Link>
-      </div>
-
-      <div className="group-data-[overlay=true]/hdr:hidden border-t border-border px-4 py-1 group-data-[overlay=true]/hdr:border-transparent md:hidden">
-        <LocationPicker cities={cities} />
       </div>
 
       <div className="group-data-[overlay=true]/hdr:hidden border-t border-border group-data-[overlay=true]/hdr:border-transparent">

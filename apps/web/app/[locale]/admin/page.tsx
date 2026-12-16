@@ -32,7 +32,7 @@ const colours = {
 export default function AdminDashboardPage(): React.ReactElement {
   const t = useTranslations('admin');
   const { user } = useSession();
-  const [chart, setChart] = React.useState<'cities' | 'ratings'>('cities');
+  const [chart, setChart] = React.useState<'areas' | 'ratings'>('areas');
   const { data, isFetching, isError, refetch, dataUpdatedAt } = useQuery({
     queryKey: ['admin', 'dashboard'],
     queryFn: getAdminDashboard,
@@ -105,7 +105,7 @@ export default function AdminDashboardPage(): React.ReactElement {
         ratings.reduce((sum, r) => sum + r.rating * r.count, 0) / reviews
       ).toFixed(1)
     : '—';
-  const maximum = Math.max(1, ...data.topCities.map((c) => c.count));
+  const maximum = Math.max(1, ...data.topAreas.map((c) => c.count));
   return (
     <div className="insights space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -117,6 +117,11 @@ export default function AdminDashboardPage(): React.ReactElement {
               : `Updated ${new Date(dataUpdatedAt).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' })} PKT`}
           </p>
         </div>
+        {user?.role === 'ADMIN' && (
+          <Button asChild>
+            <Link href="/admin/businesses/new">+ Add restaurant</Link>
+          </Button>
+        )}
         <Button
           variant="outline"
           disabled={isFetching}
@@ -158,27 +163,27 @@ export default function AdminDashboardPage(): React.ReactElement {
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
         <Card className="p-5">
           <div className="mb-5 flex flex-wrap gap-1 rounded-xl bg-muted p-1">
-            {(['cities', 'ratings'] as const).map((key) => (
+            {(['areas', 'ratings'] as const).map((key) => (
               <button
                 key={key}
                 className="flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition aria-pressed:bg-white aria-pressed:shadow-sm"
                 aria-pressed={chart === key}
                 onClick={() => setChart(key)}
               >
-                {key === 'cities' ? 'Top cities' : 'Star ratings'}
+                {key === 'areas' ? 'Top areas' : 'Star ratings'}
               </button>
             ))}
           </div>
           <div key={chart} className="bar-chart">
-            {chart === 'cities' ? (
+            {chart === 'areas' ? (
               <>
-                <h2>Published businesses by city</h2>
-                <p>Choose a city to see its listings.</p>
-                {!data.topCities.length && <p>No published listings yet.</p>}
-                {data.topCities.map((c) => (
+                <h2>Published businesses by area</h2>
+                <p>Choose an area to see its listings.</p>
+                {!data.topAreas.length && <p>No published listings yet.</p>}
+                {data.topAreas.map((c) => (
                   <Link
                     key={c.slug}
-                    href={`/search?city=${c.slug}`}
+                    href={`/search?area=${c.slug}`}
                     className="chart-row hover:text-primary"
                   >
                     <span className="truncate">{c.name}</span>

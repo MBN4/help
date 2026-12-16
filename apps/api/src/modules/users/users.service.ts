@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type {
   AuthUser,
@@ -38,7 +39,7 @@ export class UsersService {
     const [stats, reviews] = await Promise.all([
       getReviewerStats(this.prisma, userId),
       this.prisma.review.findMany({
-        where: { userId, status: 'PUBLISHED' },
+        where: { userId, business: market, status: 'PUBLISHED' },
         include: { business: { select: { name: true, slug: true } } },
         orderBy: { createdAt: 'desc' },
         take: RECENT_REVIEWS_LIMIT,
@@ -89,7 +90,7 @@ export class UsersService {
     page: number,
     perPage: number,
   ): Promise<{ data: MyReview[]; meta: PaginationMeta }> {
-    const where = { userId };
+    const where = { userId, business: market };
     const [total, reviews] = await Promise.all([
       this.prisma.review.count({ where }),
       this.prisma.review.findMany({
@@ -128,7 +129,7 @@ export class UsersService {
     page: number,
     perPage: number,
   ): Promise<{ data: MyPhoto[]; meta: PaginationMeta }> {
-    const where = { userId };
+    const where = { userId, business: market };
     const [total, photos] = await Promise.all([
       this.prisma.photo.count({ where }),
       this.prisma.photo.findMany({

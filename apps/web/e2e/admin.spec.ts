@@ -34,7 +34,7 @@ function seedUnclaimedBusiness(): TestBusiness {
   const slug = `e2e-admin-test-biz-${suffix}`;
   const name = `E2E Admin Test Business ${suffix}`;
   const sample = psql(
-    `SELECT "categoryId", "provinceId", "cityId", "areaId" FROM "Business" LIMIT 1;`,
+    `SELECT "categoryId", "provinceId", "cityId", "areaId" FROM "Business" WHERE slug='lahore-fort-cafe' LIMIT 1;`,
   );
   const [categoryId, provinceId, cityId, areaId] = sample.split('|');
   const id = psql(

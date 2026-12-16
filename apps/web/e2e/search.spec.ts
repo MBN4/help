@@ -23,7 +23,7 @@ test('changing the sort control updates the URL query string', async ({
   await page.goto('/search');
 
   const sortTrigger = page
-    .getByRole('combobox')
+    .getByRole('combobox', { includeHidden: true })
     .filter({ hasText: /relevance/i });
   await expect(sortTrigger).toBeVisible();
   // A plain `.click()` on this Radix trigger is unreliable in this environment's pinned older headless
@@ -62,4 +62,21 @@ test('mobile map toggle reveals a map area (or its graceful fallback)', async ({
   await page.goto('/search');
   await page.getByRole('button', { name: /show map/i }).click();
   await expect(page.getByText(/map|directions/i).first()).toBeVisible();
+});
+
+test('the home area picker narrows results to Lahore neighbourhoods', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const picker = page.locator('.city-search button[role="combobox"]');
+  await picker.press('Enter');
+  await page.getByRole('option', { name: 'Gulberg' }).click();
+  await page.locator('.city-search input').press('Enter');
+  await expect(page).toHaveURL(/area=gulberg/, { timeout: 20000 });
+  await expect(
+    page.locator('a[href="/business/lahore-fort-cafe"]').first(),
+  ).toBeVisible();
+  await expect(
+    page.locator('a[href="/business/dha-biryani-house"]'),
+  ).toHaveCount(0);
 });

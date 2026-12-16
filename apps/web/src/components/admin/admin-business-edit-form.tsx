@@ -2,13 +2,18 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import type { CategoryNode } from '@biznes/shared';
+import {
+  whatsappNumberSchema,
+  type CategoryNode,
+  type CreateAdminBusinessRequest,
+} from '@biznes/shared';
 import {
   ApiError,
+  createAdminBusiness,
+  getProvinces,
+  getCities,
   getAreas,
   getCategoryTree,
-  getCities,
-  getProvinces,
   updateAdminBusiness,
 } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
@@ -26,6 +31,8 @@ import {
 
 export interface AdminBusinessDetail {
   id: string;
+  priceTier: CreateAdminBusinessRequest['priceTier'];
+  location: { lat: number; lng: number } | null;
   name: string;
   description: string | null;
   addressLine: string;
@@ -53,8 +60,8 @@ export function AdminBusinessEditForm({
   business,
   onSaved,
 }: {
-  business: AdminBusinessDetail;
-  onSaved: () => void;
+  business?: AdminBusinessDetail;
+  onSaved: (id: string) => void;
 }): React.ReactElement {
   const t = useTranslations('admin');
 
@@ -67,36 +74,64 @@ export function AdminBusinessEditForm({
     () => (categoryTree ? flattenCategories(categoryTree) : []),
     [categoryTree],
   );
-  const { data: provincesData } = useQuery({
-    queryKey: ['provinces'],
-    queryFn: getProvinces,
-  });
-  const { data: citiesData } = useQuery({
-    queryKey: ['cities'],
-    queryFn: () => getCities(),
-  });
 
-  const [name, setName] = React.useState(business.name);
+  const [name, setName] = React.useState(business?.name ?? '');
   const [description, setDescription] = React.useState(
-    business.description ?? '',
+    business?.description ?? '',
   );
-  const [categoryId, setCategoryId] = React.useState(business.category.id);
-  const [provinceId, setProvinceId] = React.useState(business.province.id);
-  const [cityId, setCityId] = React.useState(business.city.id);
-  const [citySlug, setCitySlug] = React.useState(business.city.slug);
-  const [areaId, setAreaId] = React.useState(business.area?.id ?? '');
-  const [addressLine, setAddressLine] = React.useState(business.addressLine);
-  const [phone, setPhone] = React.useState(business.phone ?? '');
-  const [whatsapp, setWhatsapp] = React.useState(business.whatsapp ?? '');
-  const [email, setEmail] = React.useState(business.email ?? '');
-  const [website, setWebsite] = React.useState(business.website ?? '');
+  const [categoryId, setCategoryId] = React.useState(
+    business?.category.id ?? '',
+  );
+  const citySlug = 'lahore';
+  const [areaId, setAreaId] = React.useState(business?.area?.id ?? '');
+  const [addressLine, setAddressLine] = React.useState(
+    business?.addressLine ?? '',
+  );
+  const [phone, setPhone] = React.useState(business?.phone ?? '');
+  const [whatsapp, setWhatsapp] = React.useState(business?.whatsapp ?? '');
+  const [email, setEmail] = React.useState(business?.email ?? '');
+  const [website, setWebsite] = React.useState(business?.website ?? '');
+
+  const [priceTier, setPriceTier] = React.useState<
+    NonNullable<CreateAdminBusinessRequest['priceTier']> | ''
+  >(business?.priceTier ?? '');
+  const [lat, setLat] = React.useState(
+    business?.location?.lat.toString() ?? '',
+  );
+  const [lng, setLng] = React.useState(
+    business?.location?.lng.toString() ?? '',
+  );
+  const [locating, setLocating] = React.useState(false);
+  const [gps, setGps] = React.useState('');
+  function locate() {
+    if (!navigator.geolocation) {
+      setGps('Enter coordinates manually.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLat(coords.latitude.toFixed(6));
+        setLng(coords.longitude.toFixed(6));
+        setLocating(false);
+        setGps(
+          `Accuracy within ${Math.round(coords.accuracy)} m. Check the pin before saving.`,
+        );
+      },
+      () => {
+        setLocating(false);
+        setGps('Location unavailable. Enter coordinates or leave both blank.');
+      },
+      { enableHighAccuracy: true, timeout: 12000 },
+    );
+  }
   const [pending, setPending] = React.useState(false);
   const [saved, setSaved] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
   const { data: areasData } = useQuery({
     queryKey: ['areas', citySlug],
-    queryFn: () => getAreas(citySlug),
+    queryFn: async () => (await getAreas(citySlug)).data,
     enabled: !!citySlug,
   });
 
@@ -106,21 +141,64 @@ export function AdminBusinessEditForm({
     setSaved(false);
     setError(null);
     try {
-      await updateAdminBusiness(business.id, {
-        name: name.trim() || undefined,
-        description: description.trim() || null,
+      if (!categoryId || name.trim().length < 2 || !addressLine.trim()) {
+        setError('Enter the restaurant name, category and address.');
+        return;
+      }
+      if (
+        whatsapp.trim() &&
+        !whatsappNumberSchema.safeParse(whatsapp).success
+      ) {
+        setError('Enter a valid Pakistani WhatsApp number.');
+        return;
+      }
+      if (Boolean(lat) !== Boolean(lng)) {
+        setError('Enter both latitude and longitude.');
+        return;
+      }
+      const details = {
+        name: name.trim(),
         categoryId,
-        provinceId,
-        cityId,
+        addressLine: addressLine.trim(),
         areaId: areaId || null,
-        addressLine: addressLine.trim() || undefined,
+        priceTier: priceTier || null,
+        location: lat && lng ? { lat: Number(lat), lng: Number(lng) } : null,
+      };
+      if (!business) {
+        const [cities, provinces] = await Promise.all([
+          getCities(),
+          getProvinces(),
+        ]);
+        const city = cities.data.find((c) => c.slug === 'lahore');
+        const province = provinces.data.find((p) => p.slug === 'punjab');
+        if (!city || !province) {
+          setError('Lahore is unavailable. Reload and try again.');
+          return;
+        }
+        const created = await createAdminBusiness({
+          ...details,
+          cityId: city.id,
+          provinceId: province.id,
+          description: description.trim() || undefined,
+          phone: phone.trim() || undefined,
+          whatsapp: whatsapp.trim() || undefined,
+          email: email.trim() || undefined,
+          website: website.trim() || undefined,
+        });
+        setSaved(true);
+        onSaved(String(created.id));
+        return;
+      }
+      await updateAdminBusiness(business.id, {
+        ...details,
+        description: description.trim() || null,
         phone: phone.trim() || null,
         whatsapp: whatsapp.trim() || null,
         email: email.trim() || null,
         website: website.trim() || null,
       });
       setSaved(true);
-      onSaved();
+      onSaved(business.id);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : t('businesses.errorGeneric'),
@@ -131,11 +209,14 @@ export function AdminBusinessEditForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div className="space-y-1.5">
         <Label htmlFor="admin-business-name">{t('businesses.nameLabel')}</Label>
         <Input
           id="admin-business-name"
+          minLength={2}
+          maxLength={200}
+          placeholder="Restaurant or stall name"
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
@@ -148,6 +229,7 @@ export function AdminBusinessEditForm({
         </Label>
         <Textarea
           id="admin-business-description"
+          placeholder="Cuisine, signature dishes and what to order. For example, Desi breakfast, nihari and fresh naan."
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           maxLength={5000}
@@ -158,7 +240,7 @@ export function AdminBusinessEditForm({
         <Label>{t('businesses.categoryLabel')}</Label>
         <Select value={categoryId} onValueChange={setCategoryId}>
           <SelectTrigger aria-label={t('businesses.categoryLabel')}>
-            <SelectValue>
+            <SelectValue placeholder="Choose a food category">
               {flatCategories.find((c) => c.id === categoryId)?.name}
             </SelectValue>
           </SelectTrigger>
@@ -173,54 +255,9 @@ export function AdminBusinessEditForm({
         </Select>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>{t('businesses.provinceLabel')}</Label>
-          <Select value={provinceId} onValueChange={setProvinceId}>
-            <SelectTrigger aria-label={t('businesses.provinceLabel')}>
-              <SelectValue>
-                {
-                  (provincesData?.data ?? []).find((p) => p.id === provinceId)
-                    ?.name
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {(provincesData?.data ?? []).map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-1.5">
-          <Label>{t('businesses.cityLabel')}</Label>
-          <Select
-            value={cityId}
-            onValueChange={(value) => {
-              setCityId(value);
-              const city = (citiesData?.data ?? []).find((c) => c.id === value);
-              setCitySlug(city?.slug ?? '');
-              setAreaId('');
-            }}
-          >
-            <SelectTrigger aria-label={t('businesses.cityLabel')}>
-              <SelectValue>
-                {(citiesData?.data ?? []).find((c) => c.id === cityId)?.name}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {(citiesData?.data ?? []).map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-1.5">
-          <Label>{t('businesses.areaLabel')}</Label>
+          <Label>Lahore · {t('businesses.areaLabel')}</Label>
           <Select
             value={areaId || '__none__'}
             onValueChange={(value) =>
@@ -230,7 +267,7 @@ export function AdminBusinessEditForm({
             <SelectTrigger aria-label={t('businesses.areaLabel')}>
               <SelectValue>
                 {areaId
-                  ? (areasData?.data ?? []).find((a) => a.id === areaId)?.name
+                  ? (areasData ?? []).find((a) => a.id === areaId)?.name
                   : t('businesses.noAreaOption')}
               </SelectValue>
             </SelectTrigger>
@@ -238,7 +275,7 @@ export function AdminBusinessEditForm({
               <SelectItem value="__none__">
                 {t('businesses.noAreaOption')}
               </SelectItem>
-              {(areasData?.data ?? []).map((a) => (
+              {(areasData ?? []).map((a) => (
                 <SelectItem key={a.id} value={a.id}>
                   {a.name}
                 </SelectItem>
@@ -246,20 +283,85 @@ export function AdminBusinessEditForm({
             </SelectContent>
           </Select>
         </div>
+        <label className="space-y-1.5 text-sm font-medium">
+          Price range
+          <select
+            className="block h-10 w-full rounded-xl border bg-background px-3"
+            value={priceTier}
+            onChange={(e) => setPriceTier(e.target.value as typeof priceTier)}
+          >
+            <option value="">Not recorded</option>
+            <option value="ONE">Budget</option>
+            <option value="TWO">Moderate</option>
+            <option value="THREE">Premium</option>
+            <option value="FOUR">Luxury</option>
+          </select>
+        </label>
       </div>
-
       <div className="space-y-1.5">
         <Label htmlFor="admin-business-address">
           {t('businesses.addressLabel')}
         </Label>
         <Input
           id="admin-business-address"
+          maxLength={500}
+          placeholder="Street, landmark and neighbourhood in Lahore"
           value={addressLine}
           onChange={(event) => setAddressLine(event.target.value)}
           required
         />
       </div>
 
+      <div className="rounded-xl bg-muted p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <strong>Map pin · optional</strong>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={locating}
+            onClick={locate}
+          >
+            {locating ? 'Locating…' : 'Use my location'}
+          </Button>
+        </div>
+        <p role="status" className="text-sm text-muted-foreground">
+          {gps || 'Use GPS only at the restaurant. This pin will be public.'}
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-sm">
+            Latitude
+            <Input
+              type="number"
+              step="any"
+              min="-90"
+              max="90"
+              value={lat}
+              onChange={(e) => setLat(e.target.value)}
+            />
+          </label>
+          <label className="text-sm">
+            Longitude
+            <Input
+              type="number"
+              step="any"
+              min="-180"
+              max="180"
+              value={lng}
+              onChange={(e) => setLng(e.target.value)}
+            />
+          </label>
+        </div>
+        {lat && lng && (
+          <a
+            href={`https://www.google.com/maps?q=${Number(lat)},${Number(lng)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm underline"
+          >
+            Check pin on Google Maps
+          </a>
+        )}
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="admin-business-phone">
@@ -267,6 +369,8 @@ export function AdminBusinessEditForm({
           </Label>
           <Input
             id="admin-business-phone"
+            type="tel"
+            maxLength={50}
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
           />
@@ -277,6 +381,7 @@ export function AdminBusinessEditForm({
           </Label>
           <Input
             id="admin-business-whatsapp"
+            type="tel"
             value={whatsapp}
             onChange={(event) => setWhatsapp(event.target.value)}
           />
@@ -298,19 +403,33 @@ export function AdminBusinessEditForm({
           </Label>
           <Input
             id="admin-business-website"
+            type="url"
+            pattern="https?://.+"
+            placeholder="https://"
             value={website}
             onChange={(event) => setWebsite(event.target.value)}
           />
         </div>
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {saved && (
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {saved && business && (
         <p className="text-sm text-success">{t('businesses.savedSuccess')}</p>
       )}
 
-      <Button type="submit" disabled={pending}>
-        {t('businesses.saveChanges')}
+      <Button
+        type="submit"
+        disabled={pending || locating || (!business && saved)}
+      >
+        {pending
+          ? 'Saving…'
+          : business
+            ? t('businesses.saveChanges')
+            : 'Save draft and continue'}
       </Button>
     </form>
   );

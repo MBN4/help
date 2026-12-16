@@ -14,19 +14,19 @@ async function signIn(page: Page, role: 'customer' | 'admin') {
   );
   expect(response.ok()).toBeTruthy();
 }
-test('dashboard switches between city and rating charts', async ({ page }) => {
+test('dashboard switches between area and rating charts', async ({ page }) => {
   test.setTimeout(90000);
   await signIn(page, 'admin');
   await page.goto('/admin');
   await expect(
-    page.getByRole('heading', { name: 'Published businesses by city' }),
+    page.getByRole('heading', { name: 'Published businesses by area' }),
   ).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: 'Star ratings' }).click();
   await expect(page.locator('.bar-chart .chart-row')).toHaveCount(5);
-  await page.getByRole('button', { name: 'Top cities' }).click();
+  await page.getByRole('button', { name: 'Top areas' }).click();
   await expect(page.locator('.bar-chart a').first()).toHaveAttribute(
     'href',
-    /^\/search\?city=/,
+    /^\/search\?area=/,
   );
 });
 test('a daily pick can be saved and removed and the preference follows the user home', async ({
@@ -41,7 +41,7 @@ test('a daily pick can be saved and removed and the preference follows the user 
   await expect(count).toHaveText(/^\d+$/, { timeout: 20000 });
   const original = Number(await count.innerText());
   const pick = page.locator('.daily-pick');
-  await pick.getByRole('button', { name: 'Food & dining' }).click();
+  await pick.getByRole('button', { name: 'Cafés' }).click();
   const save = pick.locator('.pick-stage button[aria-pressed]');
   await expect(save).toBeEnabled({ timeout: 15000 });
   const saved = (await save.getAttribute('aria-pressed')) === 'true';
@@ -57,7 +57,9 @@ test('a daily pick can be saved and removed and the preference follows the user 
   }
   await expect(count).toHaveText(String(original), { timeout: 10000 });
   await page.goto('/');
-  await expect(
-    pick.getByRole('button', { name: 'Food & dining' }),
-  ).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 });
+  await expect(pick.getByRole('button', { name: 'Cafés' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+    { timeout: 15000 },
+  );
 });

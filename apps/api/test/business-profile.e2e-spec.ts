@@ -6,7 +6,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { GeoService } from '../src/modules/geo/geo.service';
 
 // Self-seeded fixture business — this file used to assert against the shared seeded demo business
-// ("karachi-biryani-house"), which broke whenever another suite or a real browser session wrote a review/
+// ("dha-biryani-house"), which broke whenever another suite or a real browser session wrote a review/
 // photo to it (documented shared-DB-contamination note in docs/PROGRESS.md). It now creates and cleans up
 // its own business/reviews/photos, and only references stable taxonomy rows (category/city/area — never
 // mutated by any suite) so it's fully order-independent.
@@ -34,15 +34,15 @@ describe('Business profile / reviews / photos / similar (e2e)', () => {
     prisma = app.get(PrismaService);
     geo = app.get(GeoService);
 
-    // Stable taxonomy rows — restaurants (has a parent, for the breadcrumb assertion) in Karachi/Clifton.
+    // Stable taxonomy rows — restaurants (has a parent, for the breadcrumb assertion) in Lahore/Gulberg.
     const category = await prisma.category.findFirstOrThrow({
       where: { slug: 'restaurants' },
     });
     const city = await prisma.city.findFirstOrThrow({
-      where: { slug: 'karachi' },
+      where: { slug: 'lahore' },
     });
     const area = await prisma.area.findFirstOrThrow({
-      where: { slug: 'clifton', cityId: city.id },
+      where: { slug: 'gulberg', cityId: city.id },
     });
     const feature = await prisma.feature.findFirstOrThrow();
     // Review.(businessId,userId) is unique — need 5 distinct reviewers, not one user looped 5 times.
@@ -66,12 +66,12 @@ describe('Business profile / reviews / photos / similar (e2e)', () => {
         provinceId: city.provinceId,
         cityId: city.id,
         areaId: area.id,
-        addressLine: 'Test Address, Clifton, Karachi',
+        addressLine: 'Test Address, Gulberg, Lahore',
         status: 'PUBLISHED',
       },
     });
     businessId = business.id;
-    await geo.setBusinessLocation(businessId, 24.8138, 67.0299);
+    await geo.setBusinessLocation(businessId, 31.52, 74.35);
 
     await prisma.businessHours.createMany({
       data: (
@@ -128,14 +128,14 @@ describe('Business profile / reviews / photos / similar (e2e)', () => {
         provinceId: city.provinceId,
         cityId: city.id,
         areaId: area.id,
-        addressLine: 'Another Address, Clifton, Karachi',
+        addressLine: 'Another Address, Gulberg, Lahore',
         status: 'PUBLISHED',
       },
     });
     similarBusinessId = similar.id;
 
     // An isolated category+city pair with exactly one business, to exercise the "no similar match" path
-    // deterministically (previously relied on the seed's sparse "Pharmacies in Karachi" coincidence).
+    // deterministically (previously relied on the seed's sparse "Pharmacies in Lahore" coincidence).
     const province = await prisma.province.findFirstOrThrow();
     const isolatedCity = await prisma.city.create({
       data: {
@@ -201,11 +201,11 @@ describe('Business profile / reviews / photos / similar (e2e)', () => {
 
     const data = res.body.data;
     expect(data.name).toBe('E2E Profile Test Business');
-    expect(data.location).toEqual({ lat: 24.8138, lng: 67.0299 });
+    expect(data.location).toEqual({ lat: 31.52, lng: 74.35 });
     expect(data.category.slug).toBe('restaurants');
     expect(data.category.parent.slug).toBe('food-dining');
-    expect(data.city.slug).toBe('karachi');
-    expect(data.area.slug).toBe('clifton');
+    expect(data.city.slug).toBe('lahore');
+    expect(data.area.slug).toBe('gulberg');
     expect(data.hours).toHaveLength(7);
     expect(data.hours.map((h: { dayOfWeek: string }) => h.dayOfWeek)).toEqual([
       'MONDAY',
@@ -239,9 +239,15 @@ describe('Business profile / reviews / photos / similar (e2e)', () => {
       data: {
         name: 'Pending Test Business',
         slug: `pending-test-business-${Date.now()}`,
-        categoryId: (await prisma.category.findFirstOrThrow()).id,
+        categoryId: (
+          await prisma.category.findFirstOrThrow({
+            where: { slug: 'restaurants' },
+          })
+        ).id,
         provinceId: (await prisma.province.findFirstOrThrow()).id,
-        cityId: (await prisma.city.findFirstOrThrow()).id,
+        cityId: (
+          await prisma.city.findFirstOrThrow({ where: { slug: 'lahore' } })
+        ).id,
         addressLine: 'Nowhere',
         status: 'PENDING',
       },
@@ -285,11 +291,11 @@ describe('Business profile / reviews / photos / similar (e2e)', () => {
     expect(names.length).toBeLessThanOrEqual(6);
   });
 
-  it('never errors and never includes itself, even with no same-category/city match at all', async () => {
+  it('rejects similar queries for a listing outside the Lahore food guide', async () => {
     const res = await request(app.getHttpServer())
       .get(`/api/v1/businesses/e2e-lonely-business-${suffix}/similar`)
-      .expect(200);
-    expect(res.body.data).toEqual([]);
+      .expect(404);
+    expect(res.body.data).toBeUndefined();
     void lonelyBusinessId; // referenced only for cleanup bookkeeping above
   });
 });

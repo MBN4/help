@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import { Role } from '@biznes/database';
 import type { Claim, CreateClaimRequest } from '@biznes/shared';
@@ -21,7 +22,7 @@ export class ClaimsService {
 
   async create(userId: string, input: CreateClaimRequest): Promise<Claim> {
     const business = await this.prisma.business.findUnique({
-      where: { id: input.businessId },
+      where: { id: input.businessId, ...market },
       select: { ownerId: true },
     });
     if (!business) {
@@ -74,7 +75,7 @@ export class ClaimsService {
 
   async myClaims(userId: string): Promise<Claim[]> {
     const claims = await this.prisma.claim.findMany({
-      where: { userId },
+      where: { userId, business: market },
       orderBy: { createdAt: 'desc' },
     });
     return claims.map((claim) => this.toClaim(claim));
@@ -83,7 +84,7 @@ export class ClaimsService {
   /** Admin/moderator claims queue read — every claim at `status`, with claimant + target business joined. */
   async listAll(status: 'PENDING' | 'APPROVED' | 'REJECTED' = 'PENDING') {
     return this.prisma.claim.findMany({
-      where: { status },
+      where: { status, business: market },
       include: {
         user: { select: { id: true, name: true, email: true } },
         business: { select: { id: true, name: true, slug: true } },

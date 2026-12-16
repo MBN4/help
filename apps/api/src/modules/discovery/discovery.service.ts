@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { Inject, Injectable } from '@nestjs/common';
 import type { HomeDiscovery, RecentActivityItem } from '@biznes/shared';
 import type { Redis } from 'ioredis';
@@ -5,9 +6,9 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { REDIS_CLIENT } from '../../integrations/redis/redis.constants';
 import { SearchService } from '../search/search.service';
 
-const HOME_CACHE_KEY = 'discovery:home';
+const HOME_CACHE_KEY = 'discovery:lahore-food:home';
 const HOME_CACHE_TTL_SECONDS = 10 * 60;
-const RECENT_ACTIVITY_CACHE_KEY = 'discovery:recent-activity';
+const RECENT_ACTIVITY_CACHE_KEY = 'discovery:lahore-food:recent-activity';
 const RECENT_ACTIVITY_CACHE_TTL_SECONDS = 5 * 60;
 const RECENT_ACTIVITY_MAX_LIMIT = 12;
 const BLOCK_LIMIT = 6;
@@ -45,6 +46,7 @@ export class DiscoveryService {
 
   /** For Phase 3+ write endpoints (new business published, review posted, etc.) to call directly. */
   async invalidateHomeCache(): Promise<void> {
+    await this.redis.incr('lahore-food:generation');
     await this.redis.del(HOME_CACHE_KEY, RECENT_ACTIVITY_CACHE_KEY);
   }
 
@@ -61,7 +63,7 @@ export class DiscoveryService {
     const reviews = await this.prisma.review.findMany({
       where: {
         status: 'PUBLISHED',
-        business: { status: 'PUBLISHED', deletedAt: null },
+        business: { ...market, status: 'PUBLISHED', deletedAt: null },
       },
       include: {
         user: { select: { name: true, avatarUrl: true } },

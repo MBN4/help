@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { PrismaService } from '../../prisma/prisma.service';
 
 /**
@@ -27,10 +28,14 @@ export async function getReviewerStats(
   userId: string,
 ): Promise<ReviewerStats> {
   const [reviewCount, photoCount, helpfulAgg] = await Promise.all([
-    prisma.review.count({ where: { userId, status: 'PUBLISHED' } }),
-    prisma.photo.count({ where: { userId, status: 'APPROVED' } }),
+    prisma.review.count({
+      where: { userId, business: market, status: 'PUBLISHED' },
+    }),
+    prisma.photo.count({
+      where: { userId, business: market, status: 'APPROVED' },
+    }),
     prisma.reviewHelpfulVote.count({
-      where: { review: { userId, status: 'PUBLISHED' } },
+      where: { review: { userId, business: market, status: 'PUBLISHED' } },
     }),
   ]);
   return { reviewCount, photoCount, helpfulVotesReceived: helpfulAgg };
@@ -47,16 +52,30 @@ export async function getReviewerStatsBulk(
   const [reviewCounts, photoCounts, helpfulCounts] = await Promise.all([
     prisma.review.groupBy({
       by: ['userId'],
-      where: { userId: { in: uniqueIds }, status: 'PUBLISHED' },
+      where: {
+        userId: { in: uniqueIds },
+        business: market,
+        status: 'PUBLISHED',
+      },
       _count: { _all: true },
     }),
     prisma.photo.groupBy({
       by: ['userId'],
-      where: { userId: { in: uniqueIds }, status: 'APPROVED' },
+      where: {
+        userId: { in: uniqueIds },
+        business: market,
+        status: 'APPROVED',
+      },
       _count: { _all: true },
     }),
     prisma.reviewHelpfulVote.findMany({
-      where: { review: { userId: { in: uniqueIds }, status: 'PUBLISHED' } },
+      where: {
+        review: {
+          userId: { in: uniqueIds },
+          business: market,
+          status: 'PUBLISHED',
+        },
+      },
       select: { review: { select: { userId: true } } },
     }),
   ]);

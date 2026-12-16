@@ -79,9 +79,9 @@ async function main() {
 
   for (const row of rows) {
     const city = await prisma.city.findFirst({ where: { name: row.cityName } });
-    if (!city) {
+    if (city?.slug !== 'lahore') {
       console.error(
-        `SKIP "${row.name}": city "${row.cityName}" not found — add it via /admin/taxonomy first.`,
+        `SKIP "${row.name}": city "${row.cityName}" is outside Lahore.`,
       );
       skipped++;
       continue;
@@ -89,10 +89,14 @@ async function main() {
 
     const category = await prisma.category.findUnique({
       where: { slug: row.categorySlug },
+      include: { parent: true },
     });
-    if (!category) {
+    if (
+      category?.parent?.slug !== 'food-dining' ||
+      category.slug === 'catering'
+    ) {
       console.error(
-        `SKIP "${row.name}": category slug "${row.categorySlug}" not found.`,
+        `SKIP "${row.name}": category slug "${row.categorySlug}" is not an eligible food category.`,
       );
       skipped++;
       continue;

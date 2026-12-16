@@ -1,3 +1,4 @@
+import { citySlug, foodSlug } from '../../common/market';
 import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { Prisma, PriceTier } from '@biznes/database';
@@ -15,12 +16,7 @@ import { GeoService } from '../geo/geo.service';
 import { getKarachiNow } from './karachi-time.util';
 import { weightedRatingSql } from './rating-sql.util';
 
-/**
- * Short-TTL result cache for the hot read paths below. There is no write-side invalidation hook for
- * arbitrary search result sets (unlike `DiscoveryService`'s single `discovery:home` key), so the TTL is
- * kept short enough that staleness (including `isOpenNow` drifting near a business's open/close boundary)
- * is an acceptable tradeoff rather than something that needs active invalidation.
- */
+// Writes advance the cache generation. A short TTL also refreshes opening times.
 const SEARCH_CACHE_TTL_SECONDS = 60;
 const SEARCH_CACHE_PREFIX = 'search:';
 
@@ -69,10 +65,11 @@ const BASE_SELECT_COLUMNS = Prisma.sql`
 
 const BASE_FROM = Prisma.sql`
   FROM "Business" b
-  JOIN "City" city ON city."id" = b."cityId"
+  JOIN "City" city ON city."id" = b."cityId" AND city.slug = ${citySlug}
   JOIN "Province" province ON province."id" = b."provinceId"
   LEFT JOIN "Area" area ON area."id" = b."areaId"
-  JOIN "Category" category ON category."id" = b."categoryId"
+  JOIN "Category" category ON category."id" = b."categoryId" AND category.slug <> 'catering'
+ JOIN "Category" food ON food.id=category."parentId" AND food.slug=${foodSlug}
   LEFT JOIN (
     SELECT "businessId", COUNT(*)::int AS "reviewCount", AVG("rating")::float AS "avgRating"
     FROM "Review"
@@ -353,7 +350,8 @@ export class SearchService {
     payload: unknown,
     compute: () => Promise<T>,
   ): Promise<T> {
-    const key = this.buildCacheKey(kind, payload);
+    const generation = await this.redis.get('lahore-food:generation');
+    const key = this.buildCacheKey(kind, { generation, payload });
     const cached = await this.redis.get(key);
     if (cached !== null) {
       return JSON.parse(cached) as T;
@@ -372,7 +370,7 @@ export class SearchService {
     const hash = createHash('sha1')
       .update(this.stableStringify(payload))
       .digest('hex');
-    return `${SEARCH_CACHE_PREFIX}${kind}:${hash}`;
+    return `${SEARCH_CACHE_PREFIX}lahore-food:${kind}:${hash}`;
   }
 
   /** Deterministic JSON stringify (object keys sorted) so equivalent query params always hash the same. */

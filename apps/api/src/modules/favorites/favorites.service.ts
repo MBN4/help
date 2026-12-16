@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type { BusinessSummary, PaginationMeta } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -16,7 +17,12 @@ export class FavoritesService {
     businessId: string,
   ): Promise<{ favorited: boolean }> {
     const business = await this.prisma.business.findFirst({
-      where: { id: businessId, status: 'PUBLISHED', deletedAt: null },
+      where: {
+        id: businessId,
+        ...market,
+        status: 'PUBLISHED',
+        deletedAt: null,
+      },
       select: { id: true },
     });
     if (!business) {
@@ -39,9 +45,9 @@ export class FavoritesService {
     perPage: number,
   ): Promise<{ data: BusinessSummary[]; meta: PaginationMeta }> {
     const [total, favorites] = await Promise.all([
-      this.prisma.favorite.count({ where: { userId } }),
+      this.prisma.favorite.count({ where: { userId, business: market } }),
       this.prisma.favorite.findMany({
-        where: { userId },
+        where: { userId, business: market },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * perPage,
         take: perPage,
@@ -57,7 +63,7 @@ export class FavoritesService {
 
   async myFavoriteIds(userId: string): Promise<string[]> {
     const favorites = await this.prisma.favorite.findMany({
-      where: { userId },
+      where: { userId, business: market },
       select: { businessId: true },
     });
     return favorites.map((favorite) => favorite.businessId);

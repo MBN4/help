@@ -34,7 +34,11 @@ export default function AdminLayout({
     }
     // Defense in depth: a MODERATOR navigating directly to an ADMIN-only route gets redirected too, even
     // though the server-side RolesGuard would already 403 the underlying API calls.
-    const adminOnlyPrefixes = ['/admin/users', '/admin/taxonomy'];
+    const adminOnlyPrefixes = [
+      '/admin/users',
+      '/admin/taxonomy',
+      '/admin/businesses/new',
+    ];
     if (!isAdmin && adminOnlyPrefixes.some((p) => pathname.startsWith(p))) {
       router.replace('/admin');
     }

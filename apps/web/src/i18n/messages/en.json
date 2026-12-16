@@ -4,8 +4,8 @@
   },
   "common": {
     "appName": "Biznes",
-    "tagline": "Discover trusted local businesses in Pakistan",
-    "searchPlaceholder": "Search places or services",
+    "tagline": "Find great food in Lahore",
+    "searchPlaceholder": "Search dishes, cafés or restaurants",
     "loading": "Loading…",
     "viewAll": "View all",
     "reviewsCount": "{count, plural, =0 {No reviews} one {# review} other {# reviews}}",
@@ -41,13 +41,13 @@
     "current": "Showing: {city}"
   },
   "home": {
-    "metaTitle": "Biznes — Discover Trusted Local Businesses in Pakistan",
-    "metaDescription": "Find and review restaurants, clinics, salons, and services across Lahore, Karachi, Islamabad, and all of Pakistan.",
-    "heroTitle": "Discover your",
-    "heroEmphasis": "local favourites",
-    "heroSubtitle": "Find restaurants, shops and services across Pakistan.",
+    "metaTitle": "Biznes — Lahore Food Guide",
+    "metaDescription": "Discover Lahore restaurants, cafés, bakeries and street food by area, price and rating.",
+    "heroTitle": "Taste the best",
+    "heroEmphasis": "of Lahore",
+    "heroSubtitle": "Find restaurants, cafés and street food in your neighbourhood.",
     "searchCta": "Search",
-    "popularCategories": "Popular categories",
+    "popularCategories": "What are you craving?",
     "popularCities": "Popular cities",
     "trending": "Trending now",
     "highlyRated": "Highly rated",
@@ -74,8 +74,8 @@
     "justNow": "Just now"
   },
   "search": {
-    "metaTitle": "Search Businesses — Biznes",
-    "metaDescription": "Search and filter thousands of local businesses across Pakistan by category, city, rating, and more.",
+    "metaTitle": "Find Food in Lahore — Biznes",
+    "metaDescription": "Find places to eat in Lahore by area, price and rating.",
     "title": "Search results",
     "resultsCount": "{count, plural, =0 {No results} one {# result} other {# results}}",
     "filters": "Filters",
@@ -99,7 +99,7 @@
     "locationDenied": "Couldn't get your location — showing Lahore instead",
     "showMap": "Show map",
     "hideMap": "Hide map",
-    "noResults": "No businesses matched your search. Try adjusting the filters.",
+    "noResults": "No food places matched your search. Try adjusting the filters.",
     "allCategories": "All categories",
     "allCities": "All cities",
     "allAreas": "All areas",
@@ -112,11 +112,11 @@
     "goToPage": "Page {page}"
   },
   "city": {
-    "metaTitle": "Local Businesses in {city} — Biznes",
-    "metaDescription": "Discover top-rated {city} businesses across every category on Biznes.",
-    "intro": "Explore trusted businesses in {city}, from restaurants to home services.",
+    "metaTitle": "Places to Eat in {city} — Biznes",
+    "metaDescription": "Find top-rated food spots in {city}.",
+    "intro": "Explore {city} from breakfast stalls to late-night BBQ spots.",
     "browseCategories": "Browse categories in {city}",
-    "topBusinesses": "Top businesses in {city}",
+    "topBusinesses": "Top places to eat in {city}",
     "viewAllIn": "View all {category} in {city}",
     "notFound": "We couldn't find that city."
   },
@@ -139,7 +139,7 @@
     "similar": "You might also like",
     "aboutTitle": "About",
     "overview": "Overview",
-    "servicesMenu": "Services & menu",
+    "servicesMenu": "Menu",
     "priceOnRequest": "Price on request",
     "jumpToSection": "Jump to section",
     "noDescription": "No description yet.",
@@ -192,7 +192,7 @@
     "addPhoto": "Add a photo",
     "topCategories": "Top categories",
     "cities": "Cities",
-    "browseCities": "Browse by city",
+    "browseCities": "Lahore areas",
     "languages": "Languages",
     "languageEnglish": "English",
     "languageUrduSoon": "Urdu (coming soon)",
@@ -209,7 +209,7 @@
   },
   "auth": {
     "registerTitle": "Sign up for Biznes",
-    "registerSubtitle": "Join to review, favourite, and follow local businesses across Pakistan.",
+    "registerSubtitle": "Join to review, favourite, and follow food spots in Lahore.",
     "adminTitle": "Admin sign-in",
     "adminSwitch": "You’re signed in as {email}. Sign in with an admin or moderator account to switch accounts in this browser.",
     "adminPrompt": "Use an admin or moderator account to access the dashboard.",
@@ -264,7 +264,7 @@
     "returnToNotice": "Log in to continue.",
     "or": "or",
     "showcaseTitle": "Real reviews from real people",
-    "showcaseBody": "Find, rate and share the best local businesses across Pakistan.",
+    "showcaseBody": "Find, rate and share the best food spots in Lahore.",
     "showcaseReviewer": "A happy customer",
     "showcaseTime": "Just now",
     "showcaseReview": "Friendly staff, great food and spotless service. Will definitely be back!"
@@ -549,7 +549,7 @@
       "info": "Business info",
       "hours": "Hours",
       "features": "Features",
-      "services": "Services",
+      "services": "Menu",
       "photos": "Photos",
       "location": "Location",
       "reviews": "Reviews"
@@ -576,8 +576,8 @@
       "availableLabel": "Available",
       "unavailable": "unavailable",
       "noPrice": "No price set",
-      "addTitle": "Add a service",
-      "add": "Add service"
+      "addTitle": "Add a menu item",
+      "add": "Add menu item"
     },
     "photos": {
       "remove": "Remove photo"
@@ -614,7 +614,7 @@
     "businessNotFoundTitle": "We couldn't find that business",
     "businessNotFoundDescription": "This listing may have been removed or the link may be incorrect.",
     "cityNotFoundTitle": "We couldn't find that page",
-    "cityNotFoundDescription": "This page or city doesn't exist. Check the URL, or head back home to browse cities.",
+    "cityNotFoundDescription": "This page or city doesn't exist. Check the URL, or head back home to explore Lahore.",
     "categoryNotFoundTitle": "We couldn't find that category",
     "categoryNotFoundDescription": "Check the URL, or browse all categories from the home page.",
     "accountErrorDescription": "We couldn't load your account right now."
@@ -624,7 +624,7 @@
     "metaDescription": "How Biznes collects, uses and protects your personal information.",
     "title": "Privacy Policy",
     "lastUpdated": "Last updated: 2 October 2026",
-    "intro": "Biznes helps people across Pakistan discover local businesses and share honest reviews. This policy explains what personal information we collect when you use Biznes, why we collect it, who we share it with and the choices you have. By using Biznes you agree to the practices described here.",
+    "intro": "Biznes helps people discover food places in Lahore and share honest reviews. This policy explains what personal information we collect when you use Biznes, why we collect it, who we share it with and the choices you have. By using Biznes you agree to the practices described here.",
     "contentsLabel": "Contents",
     "contactHeading": "Contact us",
     "contactBody": "If you have questions about this policy, want a copy of your information, or want your account or content removed, write to us at:",

@@ -6,7 +6,7 @@ import { AppModule } from '../src/app.module';
 import { DiscoveryService } from '../src/modules/discovery/discovery.service';
 import { REDIS_CLIENT } from '../src/integrations/redis/redis.constants';
 
-const HOME_CACHE_KEY = 'discovery:home';
+const HOME_CACHE_KEY = 'discovery:lahore-food:home';
 
 describe('Homepage discovery (e2e)', () => {
   let app: INestApplication;
@@ -39,8 +39,10 @@ describe('Homepage discovery (e2e)', () => {
     expect(recent.length).toBeGreaterThan(0);
 
     expect(featured.map((b: { name: string }) => b.name).sort()).toEqual([
+      'DHA Biryani House',
+      'Fort Road Karahi',
+      'Gawalmandi BBQ',
       'Lahore Fort Cafe',
-      'Peshawar Heritage Restaurant',
     ]);
 
     // Only businesses with >= 3 reviews are eligible, so a single 5-star review can never appear here.
@@ -48,7 +50,7 @@ describe('Homepage discovery (e2e)', () => {
       expect(business.reviewCount).toBeGreaterThanOrEqual(3);
     }
     expect(highlyRated.map((b: { name: string }) => b.name)).not.toContain(
-      'Round The Clock Pharmacy',
+      'Lahore Fort Cafe',
     );
   });
 

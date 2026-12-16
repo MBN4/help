@@ -1,3 +1,4 @@
+import { market } from '../market';
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Role } from '@biznes/database';
 import type { Request } from 'express';
@@ -25,7 +26,7 @@ export class BusinessOwnerGuard implements CanActivate {
 
     const businessId = request.params.businessId as string;
     const business = await this.prisma.business.findUnique({
-      where: { id: businessId },
+      where: { id: businessId, ...market },
       select: { ownerId: true },
     });
     if (!business) {

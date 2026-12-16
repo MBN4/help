@@ -34,7 +34,7 @@ function seedBusiness(): TestBusiness {
   const slug = `e2e-edit-form-biz-${suffix}`;
   const name = `E2E Edit Form Business ${suffix}`;
   const sample = psql(
-    `SELECT "categoryId", "provinceId", "cityId", "areaId" FROM "Business" LIMIT 1;`,
+    `SELECT "categoryId", "provinceId", "cityId", "areaId" FROM "Business" WHERE slug='lahore-fort-cafe' LIMIT 1;`,
   );
   const [categoryId, provinceId, cityId, areaId] = sample.split('|');
   const id = psql(
@@ -51,30 +51,6 @@ function seedBusiness(): TestBusiness {
 
 function cleanupBusiness(businessId: string): void {
   psql(`DELETE FROM "Business" WHERE id = '${businessId}';`);
-}
-
-interface TestCity {
-  id: string;
-  slug: string;
-  name: string;
-}
-
-function seedCity(): TestCity {
-  const suffix = randomUUID().slice(0, 8);
-  const slug = `e2e-edit-form-city-${suffix}`;
-  const name = `E2E Edit Form City ${suffix}`;
-  const provinceId = psql(`SELECT id FROM "Province" LIMIT 1;`);
-  const id = psql(
-    `INSERT INTO "City" (id, "provinceId", name, slug, "createdAt")
-     VALUES (gen_random_uuid(), '${provinceId}', '${name}', '${slug}', now())
-     RETURNING id;`,
-  );
-  return { id, slug, name };
-}
-
-function cleanupCity(cityId: string): void {
-  psql(`DELETE FROM "Area" WHERE "cityId" = '${cityId}';`);
-  psql(`DELETE FROM "City" WHERE id = '${cityId}';`);
 }
 
 function uniqueEmail(label: string): string {
@@ -183,16 +159,11 @@ test.describe('Phase 9: admin edit forms', () => {
   test('ADMIN manages areas for a city in the taxonomy panel', async ({
     page,
   }) => {
-    const city = seedCity();
+    const areaName = `E2E Area ${randomUUID().slice(0, 6)}`;
     try {
       await login(page, { email: ADMIN_EMAIL, password: ADMIN_PASSWORD });
       await page.goto('/admin/taxonomy');
 
-      await page
-        .getByTestId('taxonomy-areas-city-select')
-        .selectOption({ label: city.name });
-
-      const areaName = `E2E Area ${randomUUID().slice(0, 6)}`;
       await page.getByTestId('taxonomy-areas-name').fill(areaName);
       await page.getByTestId('taxonomy-areas-add').click();
       await expect(page.getByText(areaName)).toBeVisible({ timeout: 10_000 });
@@ -215,7 +186,9 @@ test.describe('Phase 9: admin edit forms', () => {
         timeout: 10_000,
       });
     } finally {
-      cleanupCity(city.id);
+      psql(
+        `DELETE FROM "Area" WHERE name IN ('${areaName}','${areaName} Renamed') AND "cityId"=(SELECT id FROM "City" WHERE slug='lahore');`,
+      );
     }
   });
 });

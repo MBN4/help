@@ -1,3 +1,4 @@
+import { citySlug as lahore } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type {
   AreaSummary,
@@ -18,7 +19,8 @@ export class LocationsService {
 
   async getProvinces(): Promise<ProvinceSummary[]> {
     const provinces = await this.prisma.province.findMany({
-      include: { _count: { select: { cities: true } } },
+      where: { cities: { some: { slug: lahore } } },
+      include: { _count: { select: { cities: { where: { slug: lahore } } } } },
       orderBy: { name: 'asc' },
     });
     return provinces.map((province) => ({
@@ -31,7 +33,10 @@ export class LocationsService {
 
   async getCities(provinceSlug?: string): Promise<CitySummary[]> {
     const cities = await this.prisma.city.findMany({
-      where: provinceSlug ? { province: { slug: provinceSlug } } : undefined,
+      where: {
+        slug: lahore,
+        province: provinceSlug ? { slug: provinceSlug } : undefined,
+      },
       include: { province: true },
       orderBy: { name: 'asc' },
     });
@@ -48,7 +53,7 @@ export class LocationsService {
       where: { slug },
       include: { province: true },
     });
-    if (!city) {
+    if (!city || city.slug !== lahore) {
       throw new AppException(404, 'NOT_FOUND', 'City not found');
     }
     return {
@@ -64,7 +69,7 @@ export class LocationsService {
     const city = await this.prisma.city.findUnique({
       where: { slug: citySlug },
     });
-    if (!city) {
+    if (!city || city.slug !== lahore) {
       throw new AppException(404, 'NOT_FOUND', 'City not found');
     }
     const areas = await this.prisma.area.findMany({

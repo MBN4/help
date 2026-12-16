@@ -94,8 +94,12 @@ describe('Business owner experience (e2e)', () => {
     adminToken = (await tokenService.issueTokenPair(admin.id, admin.role))
       .accessToken;
 
-    const category = await prisma.category.findFirstOrThrow();
-    const city = await prisma.city.findFirstOrThrow();
+    const category = await prisma.category.findFirstOrThrow({
+      where: { slug: 'restaurants' },
+    });
+    const city = await prisma.city.findFirstOrThrow({
+      where: { slug: 'lahore' },
+    });
     const feature = await prisma.feature.findFirstOrThrow();
     categoryId = category.id;
     cityId = city.id;

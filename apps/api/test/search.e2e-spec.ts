@@ -1,3 +1,4 @@
+import { market } from '../src/common/market';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -43,22 +44,22 @@ describe('Business search (e2e)', () => {
   it('returns every published demo business with no filters', async () => {
     const res = await search('?perPage=50').expect(200);
     const body = res.body as SearchResponseBody;
-    expect(body.meta.total).toBe(8);
-    expect(body.data).toHaveLength(8);
+    expect(body.meta.total).toBe(9);
+    expect(body.data).toHaveLength(9);
   });
 
   it('filters by keyword against searchVector', async () => {
     const res = await search('?q=biryani').expect(200);
     expect(names(res.body as SearchResponseBody)).toEqual([
-      'Karachi Biryani House',
+      'DHA Biryani House',
     ]);
   });
 
   it('filters by category, including only that leaf category', async () => {
     const res = await search('?category=restaurants').expect(200);
     expect(names(res.body as SearchResponseBody)).toEqual([
-      'Karachi Biryani House',
-      'Peshawar Heritage Restaurant',
+      'DHA Biryani House',
+      'Fort Road Karahi',
     ]);
   });
 
@@ -71,17 +72,13 @@ describe('Business search (e2e)', () => {
 
   it('filters by city', async () => {
     const res = await search('?city=karachi').expect(200);
-    expect(names(res.body as SearchResponseBody)).toEqual([
-      'Karachi Biryani House',
-      'Round The Clock Pharmacy',
-      'Speedy Auto Workshop',
-    ]);
+    expect(names(res.body as SearchResponseBody)).toEqual([]);
   });
 
   it('filters by area', async () => {
-    const res = await search('?area=clifton').expect(200);
+    const res = await search('?area=dha-lahore').expect(200);
     expect(names(res.body as SearchResponseBody)).toEqual([
-      'Karachi Biryani House',
+      'DHA Biryani House',
     ]);
   });
 
@@ -92,46 +89,42 @@ describe('Business search (e2e)', () => {
       expect(row.averageRating).not.toBeNull();
       expect(row.averageRating as number).toBeGreaterThanOrEqual(4.5);
     }
-    expect(names(body)).toContain('Karachi Biryani House');
-    expect(names(body)).not.toContain('Model Town Grocers');
+    expect(names(body)).toContain('DHA Biryani House');
+    expect(names(body)).not.toContain('Fort Road Karahi');
   });
 
   it('filters by priceLevel', async () => {
     const res = await search('?priceLevel=ONE').expect(200);
     expect(names(res.body as SearchResponseBody)).toEqual([
-      'Model Town Grocers',
-      'Round The Clock Pharmacy',
-      'Speedy Auto Workshop',
+      'Anarkali Nashta',
+      'Liberty Falooda',
+      'Model Town Chai',
     ]);
   });
 
   it('filters by features with AND semantics', async () => {
-    const res = await search(
-      '?features=parking-available,cash-on-delivery',
-    ).expect(200);
-    expect(names(res.body as SearchResponseBody)).toEqual([
-      'Model Town Grocers',
-      'Speedy Auto Workshop',
-    ]);
+    const res = await search('?features=free-wifi,takes-reservations').expect(
+      200,
+    );
+    expect(names(res.body as SearchResponseBody)).toEqual(['Lahore Fort Cafe']);
   });
-
-  it('openNow always includes the 24-hour fixture and excludes the always-closed fixture', async () => {
-    const res = await search('?openNow=true&perPage=50').expect(200);
-    const found = names(res.body as SearchResponseBody);
-    expect(found).toContain('Round The Clock Pharmacy');
-    expect(found).not.toContain('Grand Wedding Hall');
+  it('filters out locations that are closed now', async () => {
+    const all = await search('?perPage=50').expect(200);
+    const open = await search('?openNow=true&perPage=50').expect(200);
+    expect(names(open.body)).toEqual(
+      names({
+        ...all.body,
+        data: all.body.data.filter((b: { isOpenNow: boolean }) => b.isOpenNow),
+      }),
+    );
   });
-
   it('supports a "near me" radius query, nearest first', async () => {
     const res = await search(
-      '?lat=24.8138&lng=67.0299&radius=5000&sort=distance',
+      '?lat=31.587&lng=74.312&radius=1600&sort=distance',
     ).expect(200);
     const body = res.body as SearchResponseBody;
-    expect(names(body)).toEqual([
-      'Karachi Biryani House',
-      'Speedy Auto Workshop',
-    ]);
-    expect(body.data[0]?.name).toBe('Karachi Biryani House');
+    expect(names(body)).toEqual(['Fort Road Karahi', 'Gawalmandi BBQ']);
+    expect(body.data[0]?.name).toBe('Fort Road Karahi');
     expect(body.data[0]?.distanceMeters).toBe(0);
     expect(body.data[1]?.distanceMeters).toBeGreaterThan(0);
   });
@@ -146,7 +139,7 @@ describe('Business search (e2e)', () => {
 
   it('sort=newest matches descending createdAt order', async () => {
     const expected = await prisma.business.findMany({
-      where: { status: 'PUBLISHED' },
+      where: { ...market, status: 'PUBLISHED', deletedAt: null },
       orderBy: { createdAt: 'desc' },
       select: { name: true },
     });
@@ -166,7 +159,7 @@ describe('Business search (e2e)', () => {
 
     expect(firstBody.data).toHaveLength(3);
     expect(secondBody.data).toHaveLength(3);
-    expect(firstBody.meta.total).toBe(8);
+    expect(firstBody.meta.total).toBe(9);
     expect(names(firstBody)).not.toEqual(names(secondBody));
   });
 });

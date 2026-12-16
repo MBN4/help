@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { roleSchema } from '../enums/role';
 import { geoPointSchema } from './locations';
-import { businessStatusSchema } from './business-owner';
+import { priceTierSchema } from '../enums';
+import { businessStatusSchema, whatsappNumberSchema } from './business-owner';
 import { paginationQuerySchema } from './pagination';
 
 // ---------------------------------------------------------------------------
@@ -12,7 +13,7 @@ export const adminDashboardSchema = z.object({
   publishedRatings: z.array(
     z.object({ rating: z.number().int(), count: z.number().int() }),
   ),
-  topCities: z.array(
+  topAreas: z.array(
     z.object({ name: z.string(), slug: z.string(), count: z.number().int() }),
   ),
   businessesByStatus: z.record(businessStatusSchema, z.number().int()),
@@ -130,11 +131,23 @@ export const createAdminBusinessRequestSchema = z.object({
   cityId: z.string().uuid(),
   areaId: z.string().uuid().nullable().optional(),
   addressLine: z.string().trim().min(1).max(500),
-  location: geoPointSchema.nullable().optional(),
+  priceTier: priceTierSchema.nullable().optional(),
+  location: geoPointSchema
+    .extend({
+      lat: z.number().min(-90).max(90),
+      lng: z.number().min(-180).max(180),
+    })
+    .nullable()
+    .optional(),
   phone: z.string().trim().max(50).optional(),
-  whatsapp: z.string().trim().max(50).optional(),
+  whatsapp: whatsappNumberSchema.optional(),
   email: z.string().trim().email().optional(),
-  website: z.string().trim().url().optional(),
+  website: z
+    .string()
+    .trim()
+    .url()
+    .regex(/^https?:\/\//i)
+    .optional(),
   ownerId: z.string().uuid().nullable().optional(),
 });
 export type CreateAdminBusinessRequest = z.infer<
@@ -149,11 +162,24 @@ export const updateAdminBusinessRequestSchema = z.object({
   cityId: z.string().uuid().optional(),
   areaId: z.string().uuid().nullable().optional(),
   addressLine: z.string().trim().min(1).max(500).optional(),
-  location: geoPointSchema.nullable().optional(),
+  priceTier: priceTierSchema.nullable().optional(),
+  location: geoPointSchema
+    .extend({
+      lat: z.number().min(-90).max(90),
+      lng: z.number().min(-180).max(180),
+    })
+    .nullable()
+    .optional(),
   phone: z.string().trim().max(50).nullable().optional(),
-  whatsapp: z.string().trim().max(50).nullable().optional(),
+  whatsapp: whatsappNumberSchema.nullable().optional(),
   email: z.string().trim().email().nullable().optional(),
-  website: z.string().trim().url().nullable().optional(),
+  website: z
+    .string()
+    .trim()
+    .url()
+    .regex(/^https?:\/\//i)
+    .nullable()
+    .optional(),
   ownerId: z.string().uuid().nullable().optional(),
 });
 export type UpdateAdminBusinessRequest = z.infer<

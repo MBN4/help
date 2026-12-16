@@ -1,3 +1,4 @@
+import { market, validateMarket } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type {
   CreateAdminBusinessRequest,
@@ -30,6 +31,7 @@ export class AdminBusinessesService {
 
   async list(query: ListAdminBusinessesQuery) {
     const where = {
+      ...market,
       ...(query.includeDeleted ? {} : { deletedAt: null }),
       ...(query.status ? { status: query.status } : {}),
       ...(query.q
@@ -55,7 +57,7 @@ export class AdminBusinessesService {
 
   async getById(id: string) {
     const business = await this.prisma.business.findUnique({
-      where: { id },
+      where: { id, ...market },
       include: {
         category: true,
         province: true,
@@ -63,6 +65,18 @@ export class AdminBusinessesService {
         area: true,
         owner: { select: { id: true, name: true, email: true } },
         hours: true,
+        photos: {
+          where: { reviewId: null, status: { in: ['APPROVED', 'PENDING'] } },
+          select: {
+            id: true,
+            url: true,
+            thumbUrl: true,
+            cardUrl: true,
+            caption: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
         features: { include: { feature: true } },
       },
     });
@@ -80,7 +94,7 @@ export class AdminBusinessesService {
   ) {
     const business = await this.assertExists(id);
     await this.prisma.business.update({
-      where: { id },
+      where: { id, ...market },
       data: { status: input.status },
     });
     await this.moderationLog.record({
@@ -97,7 +111,10 @@ export class AdminBusinessesService {
 
   async updateVerify(id: string, actorId: string, isVerified: boolean) {
     const business = await this.assertExists(id);
-    await this.prisma.business.update({ where: { id }, data: { isVerified } });
+    await this.prisma.business.update({
+      where: { id, ...market },
+      data: { isVerified },
+    });
     await this.moderationLog.record({
       actorId,
       action: MODERATION_ACTIONS.BUSINESS_VERIFIED_TOGGLED,
@@ -116,7 +133,7 @@ export class AdminBusinessesService {
   ) {
     const business = await this.assertExists(id);
     await this.prisma.business.update({
-      where: { id },
+      where: { id, ...market },
       data: {
         featured: input.featured,
         featuredFrom:
@@ -140,16 +157,17 @@ export class AdminBusinessesService {
       targetId: id,
       metadata: input,
     });
-    await this.discoveryService.invalidateHomeCache();
     await this.revalidate(business);
     return this.getById(id);
   }
 
   async create(actorId: string, input: CreateAdminBusinessRequest) {
+    await validateMarket(this.prisma, input);
     const slug = await this.uniqueSlug(input.name);
     const business = await this.prisma.business.create({
       data: {
         name: input.name,
+        priceTier: input.priceTier,
         slug,
         description: input.description ?? null,
         categoryId: input.categoryId,
@@ -185,10 +203,12 @@ export class AdminBusinessesService {
   }
 
   async update(id: string, actorId: string, input: UpdateAdminBusinessRequest) {
+    await validateMarket(this.prisma, input);
     const business = await this.assertExists(id);
     await this.prisma.business.update({
-      where: { id },
+      where: { id, ...market },
       data: {
+        priceTier: input.priceTier,
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.description !== undefined
           ? { description: input.description }
@@ -211,7 +231,10 @@ export class AdminBusinessesService {
         ...(input.ownerId !== undefined ? { ownerId: input.ownerId } : {}),
       },
     });
-    if (input.location) {
+    if (input.location === null) {
+      await this.prisma
+        .$executeRaw`UPDATE "Business" SET location=NULL WHERE id=${id}`;
+    } else if (input.location) {
       await this.geoService.setBusinessLocation(
         id,
         input.location.lat,
@@ -232,7 +255,7 @@ export class AdminBusinessesService {
   async softDelete(id: string, actorId: string) {
     const business = await this.assertExists(id);
     await this.prisma.business.update({
-      where: { id },
+      where: { id, ...market },
       data: { deletedAt: new Date() },
     });
     await this.moderationLog.record({
@@ -248,7 +271,7 @@ export class AdminBusinessesService {
   async restore(id: string, actorId: string) {
     const business = await this.assertExists(id);
     await this.prisma.business.update({
-      where: { id },
+      where: { id, ...market },
       data: { deletedAt: null },
     });
     await this.moderationLog.record({
@@ -263,7 +286,7 @@ export class AdminBusinessesService {
 
   private async assertExists(id: string) {
     const business = await this.prisma.business.findUnique({
-      where: { id },
+      where: { id, ...market },
       include: {
         city: { select: { slug: true } },
         category: { select: { slug: true } },
@@ -280,6 +303,7 @@ export class AdminBusinessesService {
     city: { slug: string };
     category: { slug: string };
   }): Promise<void> {
+    await this.discoveryService.invalidateHomeCache();
     await this.revalidateService.revalidate({
       slug: business.slug,
       city: business.city.slug,
@@ -293,7 +317,7 @@ export class AdminBusinessesService {
       .trim()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
-    let slug = base;
+    let slug = base || 'lahore-restaurant';
     let suffix = 1;
     for (;;) {
       const existing = await this.prisma.business.findUnique({
@@ -301,7 +325,7 @@ export class AdminBusinessesService {
       });
       if (!existing) return slug;
       suffix += 1;
-      slug = `${base}-${suffix}`;
+      slug = `${base || 'lahore-restaurant'}-${suffix}`;
     }
   }
 }

@@ -41,7 +41,7 @@ describe('Contributions (e2e)', () => {
     sendEmailVerification = jest.spyOn(mailService, 'sendEmailVerification');
 
     const business = await prisma.business.findFirst({
-      where: { status: 'PUBLISHED' },
+      where: { slug: 'lahore-fort-cafe', status: 'PUBLISHED' },
     });
     businessId = business?.id as string;
 

@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type {
   BusinessReview,
@@ -34,7 +35,12 @@ export class ReviewsService {
     ipAddress: string | null,
   ): Promise<BusinessReview> {
     const business = await this.prisma.business.findFirst({
-      where: { id: businessId, status: 'PUBLISHED', deletedAt: null },
+      where: {
+        id: businessId,
+        ...market,
+        status: 'PUBLISHED',
+        deletedAt: null,
+      },
       include: {
         city: { select: { slug: true } },
         category: { select: { slug: true } },

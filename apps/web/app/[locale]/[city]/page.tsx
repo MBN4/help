@@ -107,7 +107,7 @@ export default async function CityHubPage({
         </h2>
         <div className="grid grid-cols-3 gap-x-2 gap-y-6 sm:grid-cols-5 lg:grid-cols-10">
           {categories.map((category) => {
-            const Icon = categoryIcon(category.icon);
+            const Icon = categoryIcon(category.icon ?? category.slug);
             return (
               <Link
                 key={category.id}

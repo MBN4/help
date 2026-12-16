@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
   getCategoryTree,
-  getCities,
+  getAreas,
   getHomeDiscovery,
   getRecentActivity,
 } from '@/lib/api';
@@ -12,10 +12,10 @@ import { itemListJsonLd } from '@/lib/seo/json-ld';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Link } from '@/i18n/navigation';
 import { DailyPick } from '@/components/home/daily-pick';
-import { HeroCarousel } from '@/components/home/hero-carousel';
+import { LahoreHero } from '@/components/home/lahore-hero';
 import { BusinessCard } from '@/components/business/business-card';
 import { ActivityCard } from '@/components/business/activity-card';
-import { ExploreByCity } from '@/components/business/explore-by-city';
+
 import { categoryIcon } from '@/lib/utils/category-icons';
 import type { BusinessSummary } from '@biznes/shared';
 
@@ -73,13 +73,13 @@ export default async function HomePage({
     t,
     { data: discovery },
     { data: categories },
-    { data: cities },
+    { data: areas },
     { data: recentActivity },
   ] = await Promise.all([
     getTranslations('home'),
     getHomeDiscovery(),
     getCategoryTree(),
-    getCities(),
+    getAreas(DEFAULT_CITY_SLUG),
     getRecentActivity(9),
   ]);
 
@@ -111,7 +111,7 @@ export default async function HomePage({
         <JsonLd data={itemListJsonLd(featuredForJsonLd)} />
       )}
 
-      <HeroCarousel />
+      <LahoreHero />
 
       <div className="container home-content space-y-14 pt-9">
         <section id="categories" className="category-deck space-y-6">
@@ -126,7 +126,7 @@ export default async function HomePage({
           </div>
           <div className="category-grid grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
             {topCategories.map((category) => {
-              const Icon = categoryIcon(category.icon);
+              const Icon = categoryIcon(category.icon ?? category.slug);
               return (
                 <Link
                   key={category.id}
@@ -152,7 +152,20 @@ export default async function HomePage({
           businesses={discovery.highlyRated}
         />
 
-        <ExploreByCity cities={cities} defaultCitySlug={DEFAULT_CITY_SLUG} />
+        <section className="space-y-4">
+          <h2 className="font-display text-h2">Explore Lahore by area</h2>
+          <div className="flex flex-wrap gap-2">
+            {areas.map((area) => (
+              <Link
+                key={area.id}
+                href={`/search?area=${area.slug}`}
+                className="rounded-full border bg-card px-5 py-3 text-sm font-medium transition-colors hover:border-brand-500 hover:text-brand-600"
+              >
+                {area.name}
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {recentActivity.length > 0 && (
           <section className="space-y-8">

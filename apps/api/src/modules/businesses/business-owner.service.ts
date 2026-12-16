@@ -1,3 +1,4 @@
+import { market, validateMarket } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type {
   BusinessFeaturesUpdate,
@@ -33,7 +34,7 @@ export class BusinessOwnerService {
   ) {}
 
   async listMine(userId: string): Promise<BusinessOwnerSummary[]> {
-    const where = { ownerId: userId, deletedAt: null };
+    const where = { ...market, ownerId: userId, deletedAt: null };
     const [businesses, ratings] = await Promise.all([
       this.prisma.business.findMany({
         where,
@@ -80,7 +81,7 @@ export class BusinessOwnerService {
 
   async getManageProfile(businessId: string): Promise<BusinessManageProfile> {
     const business = await this.prisma.business.findUniqueOrThrow({
-      where: { id: businessId },
+      where: { id: businessId, ...market },
       include: {
         category: { include: { parent: true } },
         province: true,
@@ -156,8 +157,9 @@ export class BusinessOwnerService {
     businessId: string,
     input: UpdateBusinessInfoRequest,
   ): Promise<BusinessManageProfile> {
+    await validateMarket(this.prisma, input);
     await this.prisma.business.update({
-      where: { id: businessId },
+      where: { id: businessId, ...market },
       data: {
         name: input.name,
         description: input.description,
@@ -339,7 +341,7 @@ export class BusinessOwnerService {
 
   private async revalidateAfterWrite(businessId: string): Promise<void> {
     const business = await this.prisma.business.findUniqueOrThrow({
-      where: { id: businessId },
+      where: { id: businessId, ...market },
       include: {
         city: { select: { slug: true } },
         category: { select: { slug: true } },

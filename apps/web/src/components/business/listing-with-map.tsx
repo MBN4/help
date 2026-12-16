@@ -2,7 +2,7 @@ import type { BusinessSummary } from '@biznes/shared';
 import { SearchMapToggle } from '@/components/search/search-map-toggle';
 
 /** Fallback view (centre of Pakistan) when none of the listed businesses has coordinates. */
-const FALLBACK_CENTER = { lat: 30.3753, lng: 69.3451 };
+const FALLBACK_CENTER = { lat: 31.5204, lng: 74.3587 };
 
 /**
  * Yelp-style browse layout shared by the city and category pages: the list on the left and a sticky map on

@@ -4,7 +4,7 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 
 const API_BASE = process.env.E2E_API_URL ?? 'http://localhost:4000/api/v1';
 const API_LOG_PATH = process.env.E2E_API_LOG_PATH ?? '/tmp/api-server.log';
-const BUSINESS_SLUG = 'karachi-biryani-house';
+const BUSINESS_SLUG = 'dha-biryani-house';
 
 function uniqueEmail(label: string): string {
   return `e2e-${label}-${randomUUID().slice(0, 8)}@example.test`;
@@ -290,7 +290,7 @@ test.describe('Phase 5 verification: contribution flows', () => {
     ).toBeVisible();
 
     await page.goto('/account/favorites');
-    await expect(page.getByText('Karachi Biryani House')).toBeVisible();
+    await expect(page.getByText('DHA Biryani House')).toBeVisible();
 
     // --- Helpful vote persists ---
     await page.goto(`/business/${BUSINESS_SLUG}`);

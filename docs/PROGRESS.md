@@ -1,5 +1,14 @@
 # Project Progress
 
+## Restaurant visits
+
+Administrators can [record and publish a restaurant visit](../README.md#adding-a-restaurant-during-a-visit) without an owner account. Pending listings support photo uploads, menu prices, hours, amenities and GPS coordinates. Publishing refreshes search and home discovery.
+
+## Lahore food guide
+
+- The current launch covers food places in Lahore only. Earlier nationwide scope and city-selector notes below are historical.
+- Search, daily picks and the dashboard use Lahore areas. The local demo includes nine food places and eight food categories. Existing out-of-scope records remain stored.
+
 ## Biznes release · 16 December 2026
 
 - Renamed the application, workspace packages, demo identities and CSRF client header. Earlier phase notes and archived screenshots record the development history.

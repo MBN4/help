@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type {
   CreateEditSuggestionRequest,
@@ -36,7 +37,12 @@ export class EditSuggestionsService {
     input: CreateEditSuggestionRequest,
   ): Promise<{ id: string }> {
     const business = await this.prisma.business.findFirst({
-      where: { id: businessId, status: 'PUBLISHED', deletedAt: null },
+      where: {
+        id: businessId,
+        ...market,
+        status: 'PUBLISHED',
+        deletedAt: null,
+      },
       select: { id: true },
     });
     if (!business) {

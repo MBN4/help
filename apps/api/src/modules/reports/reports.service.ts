@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { Inject, Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import type { CreateReportRequest } from '@biznes/shared';
@@ -57,7 +58,7 @@ export class ReportsService {
 
     if (targetType === 'REVIEW') {
       const review = await this.prisma.review.findUnique({
-        where: { id: targetId },
+        where: { id: targetId, business: market },
         select: { userId: true, status: true },
       });
       if (!review || review.userId !== userId) {
@@ -72,7 +73,7 @@ export class ReportsService {
       }
     } else {
       const photo = await this.prisma.photo.findUnique({
-        where: { id: targetId },
+        where: { id: targetId, business: market },
         select: { userId: true, status: true },
       });
       if (!photo || photo.userId !== userId) {
@@ -124,17 +125,17 @@ export class ReportsService {
       switch (targetType) {
         case 'BUSINESS':
           return this.prisma.business.findUnique({
-            where: { id: targetId },
+            where: { id: targetId, ...market },
             select: { id: true },
           });
         case 'REVIEW':
           return this.prisma.review.findUnique({
-            where: { id: targetId },
+            where: { id: targetId, business: market },
             select: { id: true },
           });
         case 'PHOTO':
           return this.prisma.photo.findUnique({
-            where: { id: targetId },
+            where: { id: targetId, business: market },
             select: { id: true },
           });
         case 'USER':

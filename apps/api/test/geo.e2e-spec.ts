@@ -24,30 +24,28 @@ describe('Geo / PostGIS ST_DWithin (e2e)', () => {
   });
 
   it('finds the nearest seeded business within a small radius', async () => {
-    const karachiBiryaniHouse = await prisma.business.findUniqueOrThrow({
-      where: { slug: 'karachi-biryani-house' },
+    const karahi = await prisma.business.findUniqueOrThrow({
+      where: { slug: 'fort-road-karahi' },
     });
 
-    const ids = await geoService.findBusinessIdsNear(24.8138, 67.0299, 500);
+    const ids = await geoService.findBusinessIdsNear(31.587, 74.312, 500);
 
-    expect(ids[0]).toBe(karachiBiryaniHouse.id);
+    expect(ids[0]).toBe(karahi.id);
   });
 
   it('widens the radius to pick up a second nearby seeded business, nearest first', async () => {
-    const karachiBiryaniHouse = await prisma.business.findUniqueOrThrow({
-      where: { slug: 'karachi-biryani-house' },
+    const karahi = await prisma.business.findUniqueOrThrow({
+      where: { slug: 'fort-road-karahi' },
     });
-    const speedyAutoWorkshop = await prisma.business.findUniqueOrThrow({
-      where: { slug: 'speedy-auto-workshop' },
+    const bbq = await prisma.business.findUniqueOrThrow({
+      where: { slug: 'gawalmandi-bbq' },
     });
 
-    const ids = await geoService.findBusinessIdsNear(24.8138, 67.0299, 5000);
+    const ids = await geoService.findBusinessIdsNear(31.587, 74.312, 5000);
 
-    expect(ids).toContain(karachiBiryaniHouse.id);
-    expect(ids).toContain(speedyAutoWorkshop.id);
-    expect(ids.indexOf(karachiBiryaniHouse.id)).toBeLessThan(
-      ids.indexOf(speedyAutoWorkshop.id),
-    );
+    expect(ids).toContain(karahi.id);
+    expect(ids).toContain(bbq.id);
+    expect(ids.indexOf(karahi.id)).toBeLessThan(ids.indexOf(bbq.id));
   });
 
   it('excludes businesses outside the radius', async () => {

@@ -18,7 +18,7 @@ const ADMIN_PASSWORD = requiredSetting('SEED_ADMIN_PASSWORD');
 /**
  * This suite seeds/cleans its OWN test business (via direct SQL against the dev Postgres instance,
  * mirroring how `packages/database/prisma/seed.ts` provisions demo data) rather than reusing
- * `karachi-biryani-house` or any other seeded demo business — every seeded business already has an
+ * `dha-biryani-house` or any other seeded demo business — every seeded business already has an
  * `ownerId` set, so none of them are eligible for the claim flow this suite exercises. There is no
  * admin-moderation UI yet (Phase 7), so claim approval goes through the real `PATCH /claims/:id/approve`
  * API directly, exactly as the task spec calls for.
@@ -48,7 +48,7 @@ function seedUnclaimedBusiness(): TestBusiness {
   const name = `E2E Owner Test Business ${suffix}`;
 
   const sample = psql(
-    `SELECT "categoryId", "provinceId", "cityId", "areaId" FROM "Business" LIMIT 1;`,
+    `SELECT "categoryId", "provinceId", "cityId", "areaId" FROM "Business" WHERE slug='lahore-fort-cafe' LIMIT 1;`,
   );
   const [categoryId, provinceId, cityId, areaId] = sample.split('|');
 
@@ -293,7 +293,7 @@ test.describe('Phase 6: business owner experience', () => {
     const serviceName = `Test Service ${randomUUID().slice(0, 6)}`;
     await page.getByLabel(/^name$/i).fill(serviceName);
     await page.locator('#service-price').fill('500');
-    await page.getByRole('button', { name: /add service/i }).click();
+    await page.getByRole('button', { name: /add menu item/i }).click();
     await expect(page.getByText(serviceName)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText('Rs 500')).toBeVisible();
 

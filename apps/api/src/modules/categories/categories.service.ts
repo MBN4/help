@@ -1,3 +1,4 @@
+import { foodSlug, foodCategory } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type { CategoryDetail, CategoryNode } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -14,14 +15,17 @@ export class CategoriesService {
 
   async getTree(): Promise<CategoryNode[]> {
     const rows = await this.prisma.category.findMany({
+      where: { OR: [{ slug: foodSlug }, foodCategory] },
       orderBy: { order: 'asc' },
     });
     const childrenMap = buildChildrenMap(rows);
-    return buildCategoryTree(null, childrenMap);
+    const food = rows.find((row) => row.slug === foodSlug);
+    return food ? buildCategoryTree(food.id, childrenMap) : [];
   }
 
   async getBySlug(slug: string): Promise<CategoryDetail> {
     const rows = await this.prisma.category.findMany({
+      where: { OR: [{ slug: foodSlug }, foodCategory] },
       orderBy: { order: 'asc' },
     });
     const target = rows.find((row) => row.slug === slug);
@@ -59,7 +63,9 @@ export class CategoriesService {
   async resolveDescendantCategoryIdsBySlug(
     slug: string,
   ): Promise<string[] | null> {
-    const rows = await this.prisma.category.findMany();
+    const rows = await this.prisma.category.findMany({
+      where: { OR: [{ slug: foodSlug }, foodCategory] },
+    });
     const target = rows.find((row) => row.slug === slug);
     if (!target) {
       return null;

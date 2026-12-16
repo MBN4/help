@@ -1,3 +1,4 @@
+import { foodSlug, foodCategory, validateMarket } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import type {
   CreateAreaRequest,
@@ -30,12 +31,15 @@ export class AdminTaxonomyService {
   // --- Categories --------------------------------------------------------
 
   async createCategory(actorId: string, input: CreateCategoryRequest) {
+    const parent = await this.prisma.category.findUniqueOrThrow({
+      where: { slug: foodSlug },
+    });
     const category = await this.prisma.category.create({
       data: {
         name: input.name,
         slug: input.slug,
         icon: input.icon ?? null,
-        parentId: input.parentId ?? null,
+        parentId: parent.id,
         order: input.order ?? 0,
       },
     });
@@ -54,14 +58,16 @@ export class AdminTaxonomyService {
     actorId: string,
     input: UpdateCategoryRequest,
   ) {
-    await this.assertExists(this.prisma.category, id, 'Category');
+    await this.prisma.category.findFirstOrThrow({
+      where: { id, ...foodCategory },
+    });
     const category = await this.prisma.category.update({
       where: { id },
       data: {
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.slug !== undefined ? { slug: input.slug } : {}),
         ...(input.icon !== undefined ? { icon: input.icon } : {}),
-        ...(input.parentId !== undefined ? { parentId: input.parentId } : {}),
+
         ...(input.order !== undefined ? { order: input.order } : {}),
       },
     });
@@ -236,6 +242,7 @@ export class AdminTaxonomyService {
   // --- Areas -------------------------------------------------------------
 
   async createArea(actorId: string, input: CreateAreaRequest) {
+    await validateMarket(this.prisma, input);
     const area = await this.prisma.area.create({ data: input });
     await this.moderationLog.record({
       actorId,

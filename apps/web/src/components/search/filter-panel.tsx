@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { useCategoryTree } from '@/lib/hooks/use-categories';
-import { useCities } from '@/lib/hooks/use-cities';
+
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { useAreas } from '@/lib/hooks/use-areas';
 import { useFeatures } from '@/lib/hooks/use-features';
@@ -34,7 +34,7 @@ export function FilterPanel(): React.ReactElement {
   const searchParams = useSearchParams();
 
   const category = searchParams.get('category') ?? undefined;
-  const city = searchParams.get('city') ?? undefined;
+
   const area = searchParams.get('area') ?? undefined;
   const minRating = searchParams.get('minRating') ?? undefined;
   const openNow = searchParams.get('openNow') === 'true';
@@ -47,9 +47,9 @@ export function FilterPanel(): React.ReactElement {
 
   const [showAllFeatures, setShowAllFeatures] = React.useState(false);
   const { data: categories } = useCategoryTree();
-  const { data: cities } = useCities();
+
   const hydrated = useHydrated();
-  const { data: areas } = useAreas(city);
+  const { data: areas } = useAreas('lahore');
   const { data: features } = useFeatures();
 
   function apply(updates: Record<string, string | undefined>): void {
@@ -120,52 +120,28 @@ export function FilterPanel(): React.ReactElement {
       </div>
 
       <div className="space-y-1.5">
-        <Label>{t('city')}</Label>
+        <Label>{t('area')}</Label>
         <Select
-          value={city}
-          onValueChange={(value) => apply({ city: value, area: undefined })}
+          value={area ?? 'all'}
+          onValueChange={(value) =>
+            apply({ area: value === 'all' ? undefined : value })
+          }
         >
-          <SelectTrigger aria-label={t('city')}>
-            <SelectValue placeholder={t('allCities')}>
-              {hydrated
-                ? cities?.find((c) => c.slug === city)?.name
-                : undefined}
+          <SelectTrigger aria-label={t('area')}>
+            <SelectValue placeholder={t('allAreas')}>
+              {hydrated ? areas?.find((a) => a.slug === area)?.name : undefined}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {cities?.map((c) => (
-              <SelectItem key={c.id} value={c.slug}>
-                {c.name}
+            <SelectItem value="all">{t('allAreas')}</SelectItem>
+            {areas?.map((a) => (
+              <SelectItem key={a.id} value={a.slug}>
+                {a.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
-
-      {city && (
-        <div className="space-y-1.5">
-          <Label>{t('area')}</Label>
-          <Select
-            value={area}
-            onValueChange={(value) => apply({ area: value })}
-          >
-            <SelectTrigger aria-label={t('area')}>
-              <SelectValue placeholder={t('allAreas')}>
-                {hydrated
-                  ? areas?.find((a) => a.slug === area)?.name
-                  : undefined}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {areas?.map((a) => (
-                <SelectItem key={a.id} value={a.slug}>
-                  {a.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      )}
 
       <div className="space-y-1.5">
         <Label>{t('minRating')}</Label>

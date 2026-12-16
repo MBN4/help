@@ -1,3 +1,4 @@
+import { market } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
@@ -32,7 +33,10 @@ export class AdminContentService {
         distinct: ['reviewId'],
       });
       return this.prisma.review.findMany({
-        where: { id: { in: reportedIds.map((r) => r.reviewId as string) } },
+        where: {
+          business: market,
+          id: { in: reportedIds.map((r) => r.reviewId as string) },
+        },
         include: {
           user: { select: { id: true, name: true } },
           business: { select: { id: true, name: true, slug: true } },
@@ -41,7 +45,7 @@ export class AdminContentService {
       });
     }
     return this.prisma.review.findMany({
-      where: status ? { status: status as never } : undefined,
+      where: { business: market, status: status as never },
       include: {
         user: { select: { id: true, name: true } },
         business: { select: { id: true, name: true, slug: true } },
@@ -65,7 +69,10 @@ export class AdminContentService {
         distinct: ['photoId'],
       });
       return this.prisma.photo.findMany({
-        where: { id: { in: reportedIds.map((r) => r.photoId as string) } },
+        where: {
+          business: market,
+          id: { in: reportedIds.map((r) => r.photoId as string) },
+        },
         include: {
           user: { select: { id: true, name: true } },
           business: { select: { id: true, name: true, slug: true } },
@@ -74,7 +81,7 @@ export class AdminContentService {
       });
     }
     return this.prisma.photo.findMany({
-      where: status ? { status: status as never } : undefined,
+      where: { business: market, status: status as never },
       include: {
         user: { select: { id: true, name: true } },
         business: { select: { id: true, name: true, slug: true } },

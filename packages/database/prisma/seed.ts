@@ -39,120 +39,20 @@ const PROVINCES: ProvinceSeed[] = [
         name: 'Lahore',
         lat: 31.5204,
         lng: 74.3587,
-        areas: ['Gulberg', 'DHA Lahore', 'Johar Town', 'Model Town'],
-      },
-      {
-        name: 'Faisalabad',
-        lat: 31.4504,
-        lng: 73.135,
-        areas: ['Madina Town', 'D Ground'],
-      },
-      {
-        name: 'Rawalpindi',
-        lat: 33.5651,
-        lng: 73.0169,
-        areas: ['Saddar', 'Bahria Town Rawalpindi'],
-      },
-      {
-        name: 'Multan',
-        lat: 30.1575,
-        lng: 71.5249,
-        areas: ['Cantt', 'Gulgasht Colony'],
-      },
-      {
-        name: 'Gujranwala',
-        lat: 32.1877,
-        lng: 74.1945,
-        areas: ['Model Town Gujranwala'],
+        areas: [
+          'Gulberg',
+          'DHA Lahore',
+          'Johar Town',
+          'Model Town',
+          'Fort Road',
+          'Gawalmandi',
+          'Anarkali',
+          'Liberty Market',
+        ],
       },
     ],
-  },
-  {
-    name: 'Sindh',
-    cities: [
-      {
-        name: 'Karachi',
-        lat: 24.8607,
-        lng: 67.0011,
-        areas: ['Clifton', 'DHA Karachi', 'Gulshan-e-Iqbal', 'Saddar Karachi'],
-      },
-      {
-        name: 'Hyderabad',
-        lat: 25.396,
-        lng: 68.3578,
-        areas: ['Latifabad', 'Qasimabad'],
-      },
-      {
-        name: 'Sukkur',
-        lat: 27.7052,
-        lng: 68.8574,
-        areas: ['Model Colony Sukkur'],
-      },
-    ],
-  },
-  {
-    name: 'Khyber Pakhtunkhwa',
-    cities: [
-      {
-        name: 'Peshawar',
-        lat: 34.0151,
-        lng: 71.5249,
-        areas: ['University Town', 'Hayatabad'],
-      },
-      { name: 'Abbottabad', lat: 34.1463, lng: 73.2117, areas: ['Jinnahabad'] },
-      {
-        name: 'Mardan',
-        lat: 34.1989,
-        lng: 72.0404,
-        areas: ['Bank Road Mardan'],
-      },
-    ],
-  },
-  {
-    name: 'Balochistan',
-    cities: [
-      {
-        name: 'Quetta',
-        lat: 30.1798,
-        lng: 66.975,
-        areas: ['Jinnah Town', 'Cantt Quetta'],
-      },
-      {
-        name: 'Gwadar',
-        lat: 25.1216,
-        lng: 62.3254,
-        areas: ['Old Town Gwadar'],
-      },
-    ],
-  },
-  {
-    name: 'Islamabad Capital Territory',
-    cities: [
-      {
-        name: 'Islamabad',
-        lat: 33.6844,
-        lng: 73.0479,
-        areas: ['F-6', 'F-7', 'Blue Area', 'DHA Islamabad'],
-      },
-    ],
-  },
-  {
-    name: 'Azad Jammu & Kashmir',
-    cities: [
-      {
-        name: 'Muzaffarabad',
-        lat: 34.3709,
-        lng: 73.4711,
-        areas: ['Upper Chattar'],
-      },
-    ],
-  },
-  {
-    name: 'Gilgit-Baltistan',
-    cities: [{ name: 'Gilgit', lat: 35.9208, lng: 74.3144, areas: ['Jutial'] }],
   },
 ];
-
 const CATEGORY_TREE: { name: string; icon: string; children: string[] }[] = [
   {
     name: 'Food & Dining',
@@ -163,110 +63,12 @@ const CATEGORY_TREE: { name: string; icon: string; children: string[] }[] = [
       'Fast Food',
       'Bakeries & Sweets',
       'Street Food',
-      'Catering',
-    ],
-  },
-  {
-    name: 'Health & Medical',
-    icon: 'stethoscope',
-    children: [
-      'Hospitals',
-      'Clinics',
-      'Dentists',
-      'Pharmacies',
-      'Diagnostic Labs',
-      'Physiotherapy',
-    ],
-  },
-  {
-    name: 'Beauty & Wellness',
-    icon: 'scissors',
-    children: [
-      'Salons',
-      'Spas',
-      'Barbershops',
-      'Gyms & Fitness',
-      'Tattoo Studios',
-    ],
-  },
-  {
-    name: 'Home Services',
-    icon: 'wrench',
-    children: [
-      'Electricians',
-      'Plumbers',
-      'AC Repair',
-      'Cleaning Services',
-      'Carpenters',
-      'Painters',
-    ],
-  },
-  {
-    name: 'Automotive',
-    icon: 'car',
-    children: [
-      'Car Workshops',
-      'Car Wash',
-      'Tyre Shops',
-      'Car Dealers',
-      'Bike Mechanics',
-    ],
-  },
-  {
-    name: 'Shopping & Retail',
-    icon: 'shopping-bag',
-    children: [
-      'Clothing',
-      'Electronics',
-      'Grocery Stores',
-      'Mobile Shops',
-      'Furniture',
-    ],
-  },
-  {
-    name: 'Education',
-    icon: 'graduation-cap',
-    children: [
-      'Schools',
-      'Colleges & Universities',
-      'Tuition Centers',
-      'Language Academies',
-      'Driving Schools',
-    ],
-  },
-  {
-    name: 'Professional Services',
-    icon: 'briefcase',
-    children: [
-      'Lawyers',
-      'Accountants',
-      'Real Estate Agents',
-      'IT Services',
-      'Photographers',
-    ],
-  },
-  {
-    name: 'Travel & Hospitality',
-    icon: 'hotel',
-    children: [
-      'Hotels & Guest Houses',
-      'Travel Agents',
-      'Car Rentals',
-      'Wedding Halls',
-    ],
-  },
-  {
-    name: 'Entertainment & Events',
-    icon: 'party-popper',
-    children: [
-      'Event Planners',
-      'Cinemas',
-      'Parks & Recreation',
-      'Videographers',
+      'BBQ',
+      'Breakfast',
+      'Desserts',
     ],
   },
 ];
-
 const FEATURES = [
   'Free WiFi',
   'Parking Available',
@@ -487,7 +289,7 @@ interface DemoBusinessSeed {
   lat: number;
   lng: number;
   addressLine: string;
-  phone: string;
+  phone?: string;
   priceTier: PriceTier;
   description: string;
   features: string[];
@@ -497,55 +299,6 @@ interface DemoBusinessSeed {
 }
 
 const DEMO_BUSINESSES: DemoBusinessSeed[] = [
-  {
-    name: 'Karachi Biryani House',
-    categoryName: 'Restaurants',
-    cityName: 'Karachi',
-    areaName: 'Clifton',
-    lat: 24.8138,
-    lng: 67.0299,
-    addressLine: 'Block 5, Clifton, Karachi',
-    phone: '+922135678901',
-    priceTier: PriceTier.TWO,
-    description:
-      'Popular biryani and BBQ spot serving Karachi-style biryani since 2005.',
-    features: [
-      'Home Delivery',
-      'Family Section',
-      'Air Conditioned',
-      'Cash on Delivery',
-    ],
-  },
-  {
-    name: 'Round The Clock Pharmacy',
-    categoryName: 'Pharmacies',
-    cityName: 'Karachi',
-    areaName: 'Gulshan-e-Iqbal',
-    lat: 24.92,
-    lng: 67.081,
-    addressLine: 'Block 6, Gulshan-e-Iqbal, Karachi',
-    phone: '+922134123456',
-    priceTier: PriceTier.ONE,
-    description:
-      'Round-the-clock pharmacy stocking prescription and OTC medicines.',
-    features: ['Open 24 Hours', 'Wheelchair Accessible'],
-    hoursOverride: { opensAt: '00:00', closesAt: '23:59', isClosed: false },
-  },
-  {
-    name: 'Grand Wedding Hall',
-    categoryName: 'Wedding Halls',
-    cityName: 'Lahore',
-    areaName: 'Johar Town',
-    lat: 31.4697,
-    lng: 74.2728,
-    addressLine: 'Main Boulevard, Johar Town, Lahore',
-    phone: '+924237654321',
-    priceTier: PriceTier.FOUR,
-    description:
-      'Large banquet hall for weddings and receptions, currently closed for renovation.',
-    features: ['Parking Available'],
-    hoursOverride: { opensAt: '00:00', closesAt: '00:00', isClosed: true },
-  },
   {
     name: 'Lahore Fort Cafe',
     categoryName: 'Cafes & Coffee',
@@ -566,74 +319,114 @@ const DEMO_BUSINESSES: DemoBusinessSeed[] = [
     featured: true,
   },
   {
-    name: 'Islamabad Smiles Dental Clinic',
-    categoryName: 'Dentists',
-    cityName: 'Islamabad',
-    areaName: 'F-7',
-    lat: 33.7195,
-    lng: 73.0559,
-    addressLine: 'F-7 Markaz, Islamabad',
-    phone: '+925123456789',
-    priceTier: PriceTier.THREE,
+    name: 'Fort Road Karahi',
+    categoryName: 'Restaurants',
+    cityName: 'Lahore',
+    areaName: 'Fort Road',
+    lat: 31.587,
+    lng: 74.312,
+    addressLine: 'Fort Road, Lahore',
     description:
-      'Modern dental clinic offering general and cosmetic dentistry.',
-    features: [
-      'Parking Available',
-      'Air Conditioned',
-      'Card Payment Accepted',
-      'Wheelchair Accessible',
-    ],
+      'Chicken karahi with fresh ginger, green chillies and hot tandoori naan.',
+    features: ['Outdoor Seating'],
+    featured: true,
+    priceTier: PriceTier.TWO,
   },
   {
-    name: 'Speedy Auto Workshop',
-    categoryName: 'Car Workshops',
-    cityName: 'Karachi',
-    areaName: 'DHA Karachi',
-    lat: 24.79,
-    lng: 67.062,
-    addressLine: 'Phase 6, DHA, Karachi',
-    phone: '+922134567890',
+    name: 'Gawalmandi BBQ',
+    categoryName: 'BBQ',
+    cityName: 'Lahore',
+    areaName: 'Gawalmandi',
+    lat: 31.577,
+    lng: 74.317,
+    addressLine: 'Gawalmandi, Lahore',
+    description:
+      'Charcoal grilled seekh kebabs, chicken tikka and mint chutney.',
+    features: ['Home Delivery', 'Family Section'],
+    featured: true,
+    priceTier: PriceTier.TWO,
+  },
+  {
+    name: 'Anarkali Nashta',
+    categoryName: 'Breakfast',
+    cityName: 'Lahore',
+    areaName: 'Anarkali',
+    lat: 31.569,
+    lng: 74.31,
+    addressLine: 'Anarkali, Lahore',
+    description: 'Halwa puri with spicy chana and a glass of sweet lassi.',
+    features: ['Outdoor Seating'],
+    featured: false,
     priceTier: PriceTier.ONE,
-    description:
-      'Full-service car workshop specializing in Japanese and European cars.',
-    features: ['Parking Available', 'Open 24 Hours', 'Cash on Delivery'],
   },
   {
-    name: 'Model Town Grocers',
-    categoryName: 'Grocery Stores',
+    name: 'Johar Town Burgers',
+    categoryName: 'Fast Food',
+    cityName: 'Lahore',
+    areaName: 'Johar Town',
+    lat: 31.47,
+    lng: 74.27,
+    addressLine: 'Johar Town, Lahore',
+    description: 'Smash burgers with crispy fries and house sauce.',
+    features: ['Home Delivery', 'Family Section'],
+    featured: false,
+    priceTier: PriceTier.TWO,
+  },
+  {
+    name: 'Gulberg Bakehouse',
+    categoryName: 'Bakeries & Sweets',
+    cityName: 'Lahore',
+    areaName: 'Gulberg',
+    lat: 31.52,
+    lng: 74.35,
+    addressLine: 'Gulberg, Lahore',
+    description:
+      'Fresh breads, flaky pastries and buttery biscuits baked daily.',
+    features: ['Outdoor Seating'],
+    featured: false,
+    priceTier: PriceTier.TWO,
+  },
+  {
+    name: 'Liberty Falooda',
+    categoryName: 'Desserts',
+    cityName: 'Lahore',
+    areaName: 'Liberty Market',
+    lat: 31.51,
+    lng: 74.345,
+    addressLine: 'Liberty Market, Lahore',
+    description: 'Rose falooda, kulfi and seasonal fruit ice cream.',
+    features: ['Home Delivery', 'Family Section'],
+    featured: false,
+    priceTier: PriceTier.ONE,
+  },
+  {
+    name: 'Model Town Chai',
+    categoryName: 'Street Food',
     cityName: 'Lahore',
     areaName: 'Model Town',
-    lat: 31.4847,
-    lng: 74.3253,
-    addressLine: 'Main Boulevard, Model Town, Lahore',
-    phone: '+924236789012',
+    lat: 31.48,
+    lng: 74.325,
+    addressLine: 'Model Town, Lahore',
+    description: 'Doodh patti chai, samosas and crispy pakoras.',
+    features: ['Outdoor Seating'],
+    featured: false,
     priceTier: PriceTier.ONE,
-    description:
-      'Neighborhood grocery store with fresh produce and daily essentials.',
-    features: ['Home Delivery', 'Cash on Delivery', 'Parking Available'],
   },
   {
-    name: 'Peshawar Heritage Restaurant',
+    name: 'DHA Biryani House',
     categoryName: 'Restaurants',
-    cityName: 'Peshawar',
-    areaName: 'Hayatabad',
-    lat: 34.0044,
-    lng: 71.5323,
-    addressLine: 'Phase 2, Hayatabad, Peshawar',
-    phone: '+299123456789',
-    priceTier: PriceTier.TWO,
+    cityName: 'Lahore',
+    areaName: 'DHA Lahore',
+    lat: 31.47,
+    lng: 74.405,
+    addressLine: 'DHA Lahore, Lahore',
     description:
-      'Traditional Peshawari cuisine including chapli kebab and namkeen gosht.',
-    features: [
-      'Family Section',
-      'Halal Certified',
-      'Parking Available',
-      'Takes Reservations',
-    ],
+      'Chicken dum biryani with fragrant basmati rice and cucumber raita.',
+    features: ['Home Delivery', 'Family Section'],
     featured: true,
+    priceTier: PriceTier.TWO,
   },
 ];
-
 async function seedBusinesses(context: {
   categoryByName: Map<string, string>;
   featureByName: Map<string, string>;
@@ -654,14 +447,9 @@ async function seedBusinesses(context: {
     }
 
     const slug = slugify(demo.name);
-    const business = await prisma.business.upsert({
-      where: { slug },
-      update: {
-        description: demo.description,
-        priceTier: demo.priceTier,
-        featured: demo.featured ?? false,
-      },
-      create: {
+    if (await prisma.business.findUnique({ where: { slug } })) continue;
+    const business = await prisma.business.create({
+      data: {
         name: demo.name,
         slug,
         description: demo.description,
@@ -674,7 +462,7 @@ async function seedBusinesses(context: {
         phone: demo.phone,
         priceTier: demo.priceTier,
         status: BusinessStatus.PUBLISHED,
-        isVerified: true,
+        isVerified: slug === 'lahore-fort-cafe',
         featured: demo.featured ?? false,
       },
     });
@@ -718,23 +506,18 @@ async function seedBusinesses(context: {
   return created;
 }
 
-/**
- * Deliberately varied review counts/ratings per business so search sorting, `minRating`, and the Bayesian
- * weighted rating (see docs/09-search-discovery.md) all have something meaningful to distinguish — e.g.
- * "lahore-fort-cafe" has a single 5-star review and must NOT outrank "karachi-biryani-house"'s 5 reviews
- * averaging 4.8 on the weighted-rating sort.
- */
+// Varied counts exercise the weighted rankings and minimum rating filters.
 const REVIEW_RATINGS: Record<string, number[]> = {
-  'karachi-biryani-house': [5, 5, 4, 5, 5],
   'lahore-fort-cafe': [5],
-  'islamabad-smiles-dental-clinic': [4, 4, 3],
-  'speedy-auto-workshop': [5, 4, 4, 5],
-  'model-town-grocers': [3, 2],
-  'peshawar-heritage-restaurant': [5, 5, 5],
-  'round-the-clock-pharmacy': [4],
-  'grand-wedding-hall': [],
+  'fort-road-karahi': [5, 4, 5, 5, 3],
+  'gawalmandi-bbq': [5, 4, 5, 5],
+  'anarkali-nashta': [5, 4, 5],
+  'johar-town-burgers': [5, 4],
+  'gulberg-bakehouse': [5, 4, 5, 5, 3],
+  'liberty-falooda': [5, 4, 5, 5],
+  'model-town-chai': [5, 4, 5],
+  'dha-biryani-house': [5, 4],
 };
-
 function commentFor(rating: number): { title: string; body: string } {
   if (rating >= 5) {
     return {
@@ -808,7 +591,7 @@ async function seedReviewsAndPhotos(
       });
     }
 
-    if (firstReviewId && galleryOwner) {
+    if (firstReviewId && galleryOwner && business.slug === 'lahore-fort-cafe') {
       await prisma.photo.upsert({
         where: { id: `photo-${business.slug}-review` },
         update: {},

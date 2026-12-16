@@ -119,8 +119,12 @@ describe('Admin & moderation (e2e)', () => {
       await tokenService.issueTokenPair(banTarget.id, banTarget.role)
     ).accessToken;
 
-    const category = await prisma.category.findFirstOrThrow();
-    const city = await prisma.city.findFirstOrThrow();
+    const category = await prisma.category.findFirstOrThrow({
+      where: { slug: 'restaurants' },
+    });
+    const city = await prisma.city.findFirstOrThrow({
+      where: { slug: 'lahore' },
+    });
     categoryId = category.id;
     cityId = city.id;
     provinceId = city.provinceId;

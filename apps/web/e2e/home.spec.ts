@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-test('homepage renders discovery blocks and popular cities/categories', async ({
+test('homepage renders discovery blocks and Lahore food categories', async ({
   page,
 }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle(/Biznes/);
   await expect(
-    page.getByRole('heading', { name: /discover your local favourites/i }),
+    page.getByRole('heading', { name: /taste the best of lahore/i }),
   ).toBeVisible();
 
   await expect(

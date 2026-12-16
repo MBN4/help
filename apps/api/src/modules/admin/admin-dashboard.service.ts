@@ -1,3 +1,4 @@
+import { market, citySlug, foodSlug } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import { BusinessStatus } from '@biznes/database';
 import type { AdminDashboard } from '@biznes/shared';
@@ -10,7 +11,7 @@ export class AdminDashboardService {
   async getDashboard(): Promise<AdminDashboard> {
     const [
       ratings,
-      topCities,
+      topAreas,
       statusGroups,
       totalUsers,
       totalReviews,
@@ -20,26 +21,33 @@ export class AdminDashboardService {
     ] = await Promise.all([
       this.prisma.review.groupBy({
         by: ['rating'],
-        where: { status: 'PUBLISHED' },
+        where: { business: market, status: 'PUBLISHED' },
         _count: { _all: true },
       }),
-      this.prisma.$queryRaw<AdminDashboard['topCities']>`
+      this.prisma.$queryRaw<AdminDashboard['topAreas']>`
         SELECT c.name, c.slug, COUNT(*)::int AS count
-        FROM "Business" b JOIN "City" c ON c.id = b."cityId"
+        FROM "Business" b JOIN "Area" c ON c.id = b."areaId"
+JOIN "City" city ON city.id=b."cityId" AND city.slug=${citySlug}
+JOIN "Category" cat ON cat.id=b."categoryId" AND cat.slug <> 'catering'
+JOIN "Category" food ON food.id=cat."parentId" AND food.slug=${foodSlug}
         WHERE b.status = 'PUBLISHED' AND b."deletedAt" IS NULL
         GROUP BY c.id, c.name, c.slug
         ORDER BY count DESC, c.name ASC LIMIT 5
       `,
       this.prisma.business.groupBy({
         by: ['status'],
-        where: { deletedAt: null },
+        where: { ...market, deletedAt: null },
         _count: { _all: true },
       }),
       this.prisma.user.count(),
-      this.prisma.review.count(),
-      this.prisma.claim.count({ where: { status: 'PENDING' } }),
+      this.prisma.review.count({ where: { business: market } }),
+      this.prisma.claim.count({
+        where: { business: market, status: 'PENDING' },
+      }),
       this.prisma.report.count({ where: { status: 'PENDING' } }),
-      this.prisma.photo.count({ where: { status: 'PENDING' } }),
+      this.prisma.photo.count({
+        where: { business: market, status: 'PENDING' },
+      }),
     ]);
 
     const businessesByStatus = Object.fromEntries(
@@ -50,7 +58,7 @@ export class AdminDashboardService {
     }
 
     return {
-      topCities,
+      topAreas,
       publishedRatings: ratings.map(({ rating, _count }) => ({
         rating,
         count: _count._all,

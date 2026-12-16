@@ -7,7 +7,7 @@ import { MapPin, Shuffle, Star, Sparkles, ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { searchBusinesses } from '@/lib/api';
 import { useSession } from '@/lib/hooks/use-session';
-import { useCities } from '@/lib/hooks/use-cities';
+import { useAreas } from '@/lib/hooks/use-areas';
 import { listingImage } from '@/lib/utils/listing-image';
 import {
   Select,
@@ -20,20 +20,20 @@ import { FavoriteButton } from '@/components/business/favorite-button';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const interests = ['Explore all', 'Food & dining', 'Open now', 'Top rated'];
+const interests = ['Explore all', 'Cafés', 'Open now', 'Top rated'];
 
 export function DailyPick() {
   const { user } = useSession();
-  const cities = useCities();
-  const [city, setCity] = React.useState('all');
+  const areas = useAreas('lahore');
+  const [area, setArea] = React.useState('all');
   const [interest, setInterest] = React.useState(0);
   const [step, setStep] = React.useState(0);
-  const storageKey = 'biznes:picks:' + user?.id;
+  const storageKey = 'biznes:lahore-food:' + user?.id;
   React.useEffect(() => {
     if (!user?.id) return;
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
-      setCity(typeof saved?.city === 'string' ? saved.city : 'all');
+      setArea(typeof saved?.area === 'string' ? saved.area : 'all');
       setInterest(
         Number.isInteger(saved?.interest) && interests[saved.interest]
           ? saved.interest
@@ -44,27 +44,27 @@ export function DailyPick() {
     }
     setStep(0);
   }, [storageKey, user]);
-  function choose(nextCity: string, nextInterest: number) {
-    setCity(nextCity);
+  function choose(nextArea: string, nextInterest: number) {
+    setArea(nextArea);
     setInterest(nextInterest);
     setStep(0);
     try {
       localStorage.setItem(
         storageKey,
-        JSON.stringify({ city: nextCity, interest: nextInterest }),
+        JSON.stringify({ area: nextArea, interest: nextInterest }),
       );
     } catch {
       /* In-memory selection still works. */
     }
   }
   const { data, isError, refetch } = useQuery({
-    queryKey: ['daily-picks', city, interest],
+    queryKey: ['daily-picks', area, interest],
     enabled: !!user,
     queryFn: async () =>
       (
         await searchBusinesses({
-          city: city === 'all' ? undefined : city,
-          category: interest === 1 ? 'food-dining' : undefined,
+          area: area === 'all' ? undefined : area,
+          category: interest === 1 ? 'cafes-coffee' : undefined,
           openNow: interest === 2 ? true : undefined,
           minRating: interest === 3 ? 4 : undefined,
           sort: 'rating',
@@ -84,17 +84,17 @@ export function DailyPick() {
           <Sparkles className="text-primary" size={22} />
           Today’s pick
         </h2>
-        <Select value={city} onValueChange={(value) => choose(value, interest)}>
+        <Select value={area} onValueChange={(value) => choose(value, interest)}>
           <SelectTrigger
             className="w-44 rounded-xl"
-            aria-label="Discovery city"
+            aria-label="Discovery area"
           >
             <MapPin size={16} />
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All cities</SelectItem>
-            {cities.data?.map((c) => (
+            <SelectItem value="all">All areas</SelectItem>
+            {areas.data?.map((c) => (
               <SelectItem value={c.slug} key={c.id}>
                 {c.name}
               </SelectItem>
@@ -107,7 +107,7 @@ export function DailyPick() {
           <button
             key={label}
             aria-pressed={interest === i}
-            onClick={() => choose(city, i)}
+            onClick={() => choose(area, i)}
             className="rounded-full border px-3 py-2 text-sm font-medium transition hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
           >
             {label}
@@ -127,7 +127,7 @@ export function DailyPick() {
             className="font-semibold text-primary"
             onClick={() => choose('all', 0)}
           >
-            Explore all cities
+            Explore all areas
           </button>
         </div>
       ) : (

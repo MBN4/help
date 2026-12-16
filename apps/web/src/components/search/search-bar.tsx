@@ -3,9 +3,9 @@
 import * as React from 'react';
 import { MapPin, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useCategoryTree } from '@/lib/hooks/use-categories';
-import { useCities } from '@/lib/hooks/use-cities';
+import { useAreas } from '@/lib/hooks/use-areas';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { useQuery } from '@tanstack/react-query';
 import { searchBusinesses } from '@/lib/api';
@@ -28,7 +28,7 @@ export interface SearchBarProps {
 
 /**
  * Dual-field ("Find" / "Near") search — docs/17-design-overhaul.md's adopted layout pattern. Same
- * `/search?q=&category=&city=` navigation as before this redesign; only the visual container changed.
+ * `/search?q=&category=&area=` navigation as before this redesign; only the visual container changed.
  */
 export function SearchBar({
   variant = 'hero',
@@ -36,21 +36,16 @@ export function SearchBar({
 }: SearchBarProps): React.ReactElement {
   const t = useTranslations();
   const router = useRouter();
-  const pathname = usePathname();
+
   const { data: categories } = useCategoryTree();
-  const { data: cities } = useCities();
+  const { data: areas } = useAreas('lahore');
   const hydrated = useHydrated();
 
   const [q, setQ] = React.useState('');
   const [category, setCategory] = React.useState<string>();
-  const [selectedCity, setCity] = React.useState<string>();
+  const [selectedArea, setArea] = React.useState<string>();
   const isHeader = variant === 'header';
-  // The header search is "Find" + "Near" (Yelp-style) and replaces the old standalone nav city picker on
-  // desktop, so it starts on the city in the URL; the hero keeps its own category + city selects.
-  const [firstSegment] = pathname.split('/').filter(Boolean);
-  const urlCity = cities?.find((c) => c.slug === firstSegment)?.slug;
-  const city = (selectedCity ?? (isHeader ? urlCity : undefined)) || undefined;
-
+  const area = selectedArea || undefined;
   const listId = React.useId();
   const [showSuggestions, setShowSuggestions] = React.useState(false);
   const [highlight, setHighlight] = React.useState(-1);
@@ -62,9 +57,9 @@ export function SearchBar({
   }, [q, showSuggestions]);
   const ready = showSuggestions && term.length >= 3 && term === q.trim();
   const matches = useQuery({
-    queryKey: ['business-suggestions', term, city, category],
+    queryKey: ['business-suggestions', term, area, category],
     enabled: ready,
-    queryFn: () => searchBusinesses({ q: term, city, category, perPage: 4 }),
+    queryFn: () => searchBusinesses({ q: term, area, category, perPage: 4 }),
     staleTime: 60000,
     retry: false,
   });
@@ -81,7 +76,7 @@ export function SearchBar({
     const params = new URLSearchParams();
     if (q.trim()) params.set('q', q.trim());
     if (category) params.set('category', category);
-    if (city) params.set('city', city);
+    if (area) params.set('area', area);
     router.push(`/search?${params.toString()}`);
   }
 
@@ -173,7 +168,8 @@ export function SearchBar({
                 <div className="min-w-0">
                   <div className="truncate font-semibold">{business.name}</div>
                   <div className="truncate text-xs text-muted-foreground">
-                    {business.category.name} · {business.city.name}
+                    {business.category.name} ·{' '}
+                    {business.area?.name ?? business.city.name}
                   </div>
                 </div>
               </li>
@@ -204,15 +200,15 @@ export function SearchBar({
       )}
 
       <Select
-        value={city ?? 'all'}
-        onValueChange={(value) => setCity(value === 'all' ? '' : value)}
+        value={area ?? 'all'}
+        onValueChange={(value) => setArea(value === 'all' ? '' : value)}
       >
         <SelectTrigger
           className={cn(
             'border-none bg-transparent shadow-none focus:ring-0',
             isHeader ? 'h-9 gap-1.5 sm:w-44' : 'h-11 sm:w-40',
           )}
-          aria-label={t('search.allCities')}
+          aria-label={t('search.allAreas')}
         >
           {isHeader && (
             <MapPin
@@ -220,15 +216,15 @@ export function SearchBar({
               aria-hidden="true"
             />
           )}
-          <SelectValue placeholder={t('search.allCities')}>
+          <SelectValue placeholder={t('search.allAreas')}>
             {(hydrated
-              ? cities?.find((c) => c.slug === city)?.name
-              : undefined) ?? t('search.allCities')}
+              ? areas?.find((c) => c.slug === area)?.name
+              : undefined) ?? t('search.allAreas')}
           </SelectValue>
         </SelectTrigger>
         <SelectContent className="[--menu-min:14rem]">
-          <SelectItem value="all">{t('search.allCities')}</SelectItem>
-          {cities?.map((c) => (
+          <SelectItem value="all">{t('search.allAreas')}</SelectItem>
+          {areas?.map((c) => (
             <SelectItem key={c.id} value={c.slug}>
               {c.name}
             </SelectItem>
