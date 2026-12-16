@@ -9,6 +9,14 @@ import {
   Role,
 } from '@prisma/client';
 
+import {
+  EXTRA_AREAS,
+  EXTRA_BUSINESSES,
+  EXTRA_CUSTOMERS,
+  HOURS_PRESETS,
+  extraReviewText,
+} from './seed-lahore-more';
+
 const prisma = new PrismaClient();
 
 function slugify(value: string): string {
@@ -48,6 +56,7 @@ const PROVINCES: ProvinceSeed[] = [
           'Gawalmandi',
           'Anarkali',
           'Liberty Market',
+          ...EXTRA_AREAS,
         ],
       },
     ],
@@ -255,6 +264,7 @@ async function seedUsers(): Promise<SeededUsers> {
       name: 'Sana Iqbal',
       phone: '+923051234567',
     },
+    ...EXTRA_CUSTOMERS,
   ];
 
   const customers: { id: string }[] = [];
@@ -608,6 +618,98 @@ async function seedReviewsAndPhotos(
   }
 }
 
+const PRICE_TIERS = [
+  PriceTier.ONE,
+  PriceTier.TWO,
+  PriceTier.THREE,
+  PriceTier.FOUR,
+] as const;
+
+/** Extra Lahore listings (seed-lahore-more.ts). Reviews are spread over ~6 weeks so analytics have a shape. */
+async function seedExtraBusinesses(context: {
+  categoryByName: Map<string, string>;
+  cityByName: Map<string, CityRecord>;
+  areaByKey: Map<string, string>;
+  owner: { id: string };
+  customers: { id: string }[];
+}): Promise<number> {
+  const city = context.cityByName.get('Lahore');
+  if (!city) throw new Error('Lahore must be seeded first');
+  let createdCount = 0;
+  for (const [n, demo] of EXTRA_BUSINESSES.entries()) {
+    const slug = slugify(demo.name);
+    if (await prisma.business.findUnique({ where: { slug } })) continue;
+    const categoryId = context.categoryByName.get(demo.categoryName);
+    const areaId = context.areaByKey.get(`Lahore:${demo.areaName}`);
+    if (!categoryId || !areaId) {
+      throw new Error(
+        `Missing seed reference data for business "${demo.name}"`,
+      );
+    }
+    const business = await prisma.business.create({
+      data: {
+        name: demo.name,
+        slug,
+        description: demo.description,
+        ownerId: demo.owned ? context.owner.id : null,
+        categoryId,
+        provinceId: city.provinceId,
+        cityId: city.id,
+        areaId,
+        addressLine: `${demo.areaName}, Lahore`,
+        phone: `+9242${String(35000000 + n * 7919).slice(0, 8)}`,
+        priceTier: PRICE_TIERS[demo.priceTier - 1],
+        status: BusinessStatus.PUBLISHED,
+        isVerified: demo.owned,
+        featured: n % 9 === 0,
+      },
+    });
+    await prisma.$executeRaw`
+      UPDATE "Business"
+      SET "location" = ST_SetSRID(ST_MakePoint(${demo.lng}, ${demo.lat}), 4326)::geography
+      WHERE "id" = ${business.id}
+    `;
+    const hours = HOURS_PRESETS[demo.hours];
+    await prisma.businessHours.createMany({
+      data: Object.values(DayOfWeek).map((dayOfWeek) => ({
+        businessId: business.id,
+        dayOfWeek,
+        ...hours,
+        isClosed: false,
+      })),
+    });
+    await prisma.photo.create({
+      data: {
+        id: `photo-${slug}-gallery`,
+        businessId: business.id,
+        userId: context.customers[0]!.id,
+        url: `/food/${demo.image}.webp`,
+        caption: 'Business photo',
+      },
+    });
+    for (const [i, rating] of demo.ratings.entries()) {
+      const reviewer = context.customers[(n + i) % context.customers.length];
+      if (!reviewer) continue;
+      const createdAt = new Date(
+        Date.now() - (((n * 7 + i * 11) % 42) + 1) * 86400000,
+      );
+      await prisma.review.create({
+        data: {
+          businessId: business.id,
+          userId: reviewer.id,
+          rating,
+          ...extraReviewText(rating, n + i),
+          status: ReviewStatus.PUBLISHED,
+          createdAt,
+          updatedAt: createdAt,
+        },
+      });
+    }
+    createdCount++;
+  }
+  return createdCount;
+}
+
 async function main(): Promise<void> {
   if (process.env.NODE_ENV === 'production')
     throw new Error('Demo data cannot be seeded in production.');
@@ -624,6 +726,14 @@ async function main(): Promise<void> {
     owner,
   });
   await seedReviewsAndPhotos(businesses, customers);
+  const extra = await seedExtraBusinesses({
+    categoryByName,
+    cityByName,
+    areaByKey,
+    owner,
+    customers,
+  });
+  console.log(`Seeded ${businesses.length + extra} new businesses.`);
 }
 
 main()

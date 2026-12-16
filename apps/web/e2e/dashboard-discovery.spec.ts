@@ -22,7 +22,11 @@ test('dashboard switches between area and rating charts', async ({ page }) => {
     page.getByRole('heading', { name: 'Published businesses by area' }),
   ).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: 'Star ratings' }).click();
-  await expect(page.locator('.bar-chart .chart-row')).toHaveCount(5);
+  // Whole stars always show; half-star rows appear only when such reviews exist.
+  const rows = page.locator('.bar-chart .chart-row');
+  await expect(rows.first()).toBeVisible();
+  expect(await rows.count()).toBeGreaterThanOrEqual(5);
+  expect(await rows.count()).toBeLessThanOrEqual(10);
   await page.getByRole('button', { name: 'Top areas' }).click();
   await expect(page.locator('.bar-chart a').first()).toHaveAttribute(
     'href',
