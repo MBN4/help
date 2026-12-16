@@ -7,7 +7,6 @@ import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { UploadedPhoto } from '@biznes/shared';
 import { usePhotoUpload } from '@/lib/hooks/use-photo-upload';
-import { Button } from '@/components/ui/button';
 
 const MAX_PHOTOS = 10;
 
@@ -82,58 +81,6 @@ export function PhotoAttachments({
           </button>
         )}
       </div>
-      {stage === 'error' && (
-        <p className="text-xs text-destructive">{t('uploadFailed')}</p>
-      )}
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={handleFileChange}
-        className="hidden"
-      />
-    </div>
-  );
-}
-
-export function AvatarUploadButton({
-  onUploaded,
-}: {
-  onUploaded: (photo: UploadedPhoto) => void;
-}): React.ReactElement {
-  const { stage, upload } = usePhotoUpload();
-  const inputRef = React.useRef<HTMLInputElement>(null);
-  const t = useTranslations('review');
-
-  async function handleFileChange(
-    event: React.ChangeEvent<HTMLInputElement>,
-  ): Promise<void> {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) {
-      return;
-    }
-    try {
-      const photo = await upload(file);
-      onUploaded(photo);
-    } catch {
-      // stage reflects the error state already.
-    }
-  }
-
-  return (
-    <div className="space-y-1">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => inputRef.current?.click()}
-        disabled={stage === 'uploading' || stage === 'processing'}
-      >
-        {stage === 'uploading' || stage === 'processing'
-          ? t('uploading')
-          : t('addPhoto')}
-      </Button>
       {stage === 'error' && (
         <p className="text-xs text-destructive">{t('uploadFailed')}</p>
       )}

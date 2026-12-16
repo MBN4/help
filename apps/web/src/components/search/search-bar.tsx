@@ -1,12 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { MapPin, Search } from 'lucide-react';
+import { MapPin, Search, UtensilsCrossed } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { useCategoryTree } from '@/lib/hooks/use-categories';
 import { useAreas } from '@/lib/hooks/use-areas';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
+import { useDiscoveryArea } from '@/lib/stores/discovery-area-store';
 import { useQuery } from '@tanstack/react-query';
 import { searchBusinesses } from '@/lib/api';
 import { Input } from '@/components/ui/input';
@@ -19,6 +20,40 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+
+/** Popular Lahore dishes offered as instant completions while typing — no request needed. */
+const POPULAR_TERMS = [
+  'Biryani',
+  'Karahi',
+  'BBQ',
+  'Nihari',
+  'Haleem',
+  'Halwa Puri',
+  'Paratha',
+  'Chai',
+  'Coffee',
+  'Burgers',
+  'Pizza',
+  'Shawarma',
+  'Tikka',
+  'Seekh Kebab',
+  'Kulfi',
+  'Ice Cream',
+  'Desserts',
+  'Breakfast',
+  'Bakery',
+  'Fast Food',
+];
+
+type Suggestion =
+  | { kind: 'term'; key: string; label: string }
+  | {
+      kind: 'business';
+      key: string;
+      label: string;
+      slug: string;
+      detail: string;
+    };
 
 export interface SearchBarProps {
   /** `hero` = large, on the homepage hero photo. `header` = compact, sits in the sticky white bar. */
@@ -43,7 +78,8 @@ export function SearchBar({
 
   const [q, setQ] = React.useState('');
   const [category, setCategory] = React.useState<string>();
-  const [selectedArea, setArea] = React.useState<string>();
+  const selectedArea = useDiscoveryArea((s) => s.area);
+  const setArea = useDiscoveryArea((s) => s.setArea);
   const isHeader = variant === 'header';
   const area = selectedArea || undefined;
   const listId = React.useId();
@@ -52,10 +88,11 @@ export function SearchBar({
   const [term, setTerm] = React.useState('');
   React.useEffect(() => {
     if (!showSuggestions) return;
-    const id = setTimeout(() => setTerm(q.trim()), 300);
+    const id = setTimeout(() => setTerm(q.trim()), 200);
     return () => clearTimeout(id);
   }, [q, showSuggestions]);
-  const ready = showSuggestions && term.length >= 3 && term === q.trim();
+  const typed = q.trim();
+  const ready = showSuggestions && term.length >= 2 && term === typed;
   const matches = useQuery({
     queryKey: ['business-suggestions', term, area, category],
     enabled: ready,
@@ -63,11 +100,51 @@ export function SearchBar({
     staleTime: 60000,
     retry: false,
   });
-  const suggestions = ready ? (matches.data?.data ?? []) : [];
-  function visit(slug: string) {
+  // Dish and category completions update on every keystroke; matching places follow after the debounce.
+  const termSuggestions = React.useMemo<Suggestion[]>(() => {
+    const needle = typed.toLowerCase();
+    if (!showSuggestions || needle.length < 2) return [];
+    const names = new Set<string>(POPULAR_TERMS);
+    for (const node of categories ?? []) {
+      names.add(node.name);
+      for (const child of node.children ?? []) names.add(child.name);
+    }
+    return [...names]
+      .filter(
+        (name) =>
+          name
+            .toLowerCase()
+            .split(/[\s&]+/)
+            .some((word) => word.startsWith(needle)) ||
+          name.toLowerCase().startsWith(needle),
+      )
+      .sort((a, b) => a.length - b.length)
+      .slice(0, 4)
+      .map((name) => ({ kind: 'term', key: 'term:' + name, label: name }));
+  }, [typed, showSuggestions, categories]);
+  const suggestions: Suggestion[] = [
+    ...termSuggestions,
+    ...(ready ? (matches.data?.data ?? []) : []).map(
+      (business): Suggestion => ({
+        kind: 'business',
+        key: business.id,
+        label: business.name,
+        slug: business.slug,
+        detail: `${business.category.name} · ${business.area?.name ?? business.city.name}`,
+      }),
+    ),
+  ];
+  function choose(item: Suggestion) {
     setShowSuggestions(false);
     setHighlight(-1);
-    router.push(`/business/${slug}`);
+    if (item.kind === 'business') {
+      router.push(`/business/${item.slug}`);
+      return;
+    }
+    setQ(item.label);
+    const params = new URLSearchParams({ q: item.label });
+    if (area) params.set('area', area);
+    router.push(`/search?${params.toString()}`);
   }
 
   function handleSubmit(event: React.FormEvent): void {
@@ -138,7 +215,7 @@ export function SearchBar({
             const selected = suggestions[highlight];
             if (event.key === 'Enter' && selected) {
               event.preventDefault();
-              visit(selected.slug);
+              choose(selected);
             }
           }}
           placeholder={t('common.searchPlaceholder')}
@@ -152,25 +229,35 @@ export function SearchBar({
           <ul
             id={listId}
             role="listbox"
-            aria-label="Matching businesses"
+            aria-label="Search suggestions"
             className="search-suggestions"
           >
-            {suggestions.map((business, i) => (
+            {suggestions.map((item, i) => (
               <li
-                key={business.id}
+                key={item.key}
                 id={`${listId}-${i}`}
                 role="option"
                 aria-selected={highlight === i}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => visit(business.slug)}
+                onClick={() => choose(item)}
               >
-                <MapPin size={18} className="shrink-0 text-primary" />
+                {item.kind === 'term' ? (
+                  <UtensilsCrossed
+                    size={18}
+                    className="shrink-0 text-muted-foreground"
+                  />
+                ) : (
+                  <MapPin size={18} className="shrink-0 text-primary" />
+                )}
                 <div className="min-w-0">
-                  <div className="truncate font-semibold">{business.name}</div>
-                  <div className="truncate text-xs text-muted-foreground">
-                    {business.category.name} ·{' '}
-                    {business.area?.name ?? business.city.name}
+                  <div className="truncate">
+                    <HighlightMatch text={item.label} query={typed} />
                   </div>
+                  {item.kind === 'business' && (
+                    <div className="truncate text-xs text-muted-foreground">
+                      {item.detail}
+                    </div>
+                  )}
                 </div>
               </li>
             ))}
@@ -246,5 +333,19 @@ export function SearchBar({
         {!isHeader && t('home.searchCta')}
       </Button>
     </form>
+  );
+}
+
+/** Bolds the part the user still has to type, Google-style: "bir" → bir<b>yani</b>. */
+function HighlightMatch({ text, query }: { text: string; query: string }) {
+  const start = text.toLowerCase().indexOf(query.toLowerCase());
+  if (!query || start < 0) return <span className="font-semibold">{text}</span>;
+  const end = start + query.length;
+  return (
+    <span>
+      <span className="font-semibold">{text.slice(0, start)}</span>
+      {text.slice(start, end)}
+      <span className="font-semibold">{text.slice(end)}</span>
+    </span>
   );
 }

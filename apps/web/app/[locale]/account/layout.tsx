@@ -15,15 +15,21 @@ export default function AccountLayout({
   const t = useTranslations('account');
   const pathname = usePathname();
   const router = useRouter();
-  const { isLoading, isAuthenticated } = useSession();
+  const { user, isLoading, isAuthenticated } = useSession();
 
+  const owner = user?.role === 'BUSINESS_OWNER';
+  const ownerHome = owner && pathname === '/account';
   React.useEffect(() => {
+    if (ownerHome) {
+      router.replace('/account/businesses');
+      return;
+    }
     if (!isLoading && !isAuthenticated) {
       router.replace(`/login?returnTo=${encodeURIComponent(pathname)}`);
     }
-  }, [isLoading, isAuthenticated, pathname, router]);
+  }, [ownerHome, isLoading, isAuthenticated, pathname, router]);
 
-  if (isLoading || !isAuthenticated) {
+  if (ownerHome || isLoading || !isAuthenticated) {
     return (
       <div className="container space-y-4 py-10">
         <h1 className="sr-only">Loading your account…</h1>
@@ -33,13 +39,21 @@ export default function AccountLayout({
     );
   }
 
-  const navItems = [
-    { href: '/account', label: t('nav.profile') },
-    { href: '/account/reviews', label: t('nav.reviews') },
-    { href: '/account/photos', label: t('nav.photos') },
-    { href: '/account/favorites', label: t('nav.favorites') },
-    { href: '/account/businesses', label: t('nav.businesses') },
-  ];
+  const navItems = owner
+    ? [
+        { href: '/account/businesses', label: 'Owner dashboard' },
+        { href: '/account/edit', label: 'Edit profile' },
+        { href: '/account/businesses#listings', label: 'Manage listings' },
+        { href: '/account/businesses#analytics', label: 'Analytics' },
+      ]
+    : [
+        { href: '/account', label: t('nav.profile') },
+        { href: '/account/edit', label: 'Edit profile' },
+        { href: '/account/reviews', label: t('nav.reviews') },
+        { href: '/account/photos', label: t('nav.photos') },
+        { href: '/account/favorites', label: t('nav.favorites') },
+        { href: '/account/businesses', label: t('nav.businesses') },
+      ];
 
   return (
     <div className="container workspace grid gap-6 py-8 lg:grid-cols-[230px_minmax(0,1fr)]">

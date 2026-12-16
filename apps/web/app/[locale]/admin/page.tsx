@@ -13,6 +13,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import * as React from 'react';
+import { ReviewCharts } from '@/components/analytics/review-charts';
+import { reviewScores } from '@biznes/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { getAdminDashboard } from '@/lib/api';
@@ -95,10 +97,16 @@ export default function AdminDashboardPage(): React.ReactElement {
       href: '#queues',
     },
   ];
-  const ratings = [5, 4, 3, 2, 1].map((rating) => ({
-    rating,
-    count: data.publishedRatings.find((r) => r.rating === rating)?.count ?? 0,
-  }));
+  const ratings = reviewScores
+    .filter(
+      (score) =>
+        Number.isInteger(score) ||
+        data.publishedRatings.some((r) => r.rating === score),
+    )
+    .map((rating) => ({
+      rating,
+      count: data.publishedRatings.find((r) => r.rating === rating)?.count ?? 0,
+    }));
   const reviews = ratings.reduce((sum, r) => sum + r.count, 0);
   const average = reviews
     ? (
@@ -160,6 +168,7 @@ export default function AdminDashboardPage(): React.ReactElement {
           );
         })}
       </div>
+      <ReviewCharts days={data.reviewDays} />
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
         <Card className="p-5">
           <div className="mb-5 flex flex-wrap gap-1 rounded-xl bg-muted p-1">

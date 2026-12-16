@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { subRatingsSchema } from './business';
+import { subRatingsSchema, reviewScoreSchema } from './business';
 
 export const replyToReviewRequestSchema = z.object({
   reply: z.string().min(1).max(2000),
@@ -7,7 +7,7 @@ export const replyToReviewRequestSchema = z.object({
 export type ReplyToReviewRequest = z.infer<typeof replyToReviewRequestSchema>;
 
 export const createReviewRequestSchema = z.object({
-  rating: z.number().int().min(1).max(5),
+  rating: reviewScoreSchema,
   subRatings: subRatingsSchema.optional(),
   title: z.string().trim().max(150).optional(),
   body: z.string().trim().max(5000).optional(),
@@ -107,7 +107,7 @@ const businessRefSchema = z.object({
 export const myReviewSchema = z.object({
   id: z.string().uuid(),
   business: businessRefSchema,
-  rating: z.number().int(),
+  rating: reviewScoreSchema,
   subRatings: subRatingsSchema.nullable(),
   title: z.string().nullable(),
   body: z.string().nullable(),

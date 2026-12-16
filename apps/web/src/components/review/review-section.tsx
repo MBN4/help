@@ -1,12 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import type { BusinessProfile, BusinessReview } from '@biznes/shared';
 import { getMyReview } from '@/lib/api';
 import { useSession } from '@/lib/hooks/use-session';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ReviewForm } from './review-form';
@@ -28,6 +28,17 @@ export function ReviewSection({
 
   const [saved, setSaved] = React.useState<BusinessReview | null>(null);
 
+  const router = useRouter();
+  const cache = useQueryClient();
+  function onSaved(review: BusinessReview) {
+    setSaved(review);
+    cache.setQueryData(['my-review', business.id, user?.id], review);
+    void cache.invalidateQueries({ queryKey: ['my-reviews'] });
+    void cache.invalidateQueries({
+      queryKey: ['contribution-count', 'reviews'],
+    });
+    router.refresh();
+  }
   if (sessionLoading) {
     return <Skeleton className="h-40 w-full" />;
   }
@@ -56,11 +67,15 @@ export function ReviewSection({
   if (saved) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-success">{t('submitSuccess')}</p>
+        <p role="status" className="text-sm text-success">
+          {saved.status === 'PUBLISHED'
+            ? t('submitSuccess')
+            : 'Your review was saved for moderation.'}
+        </p>
         <ReviewForm
           business={business}
           existingReview={saved}
-          onSaved={setSaved}
+          onSaved={onSaved}
         />
       </div>
     );
@@ -74,7 +89,7 @@ export function ReviewSection({
     <ReviewForm
       business={business}
       existingReview={myReviewQuery.data ?? undefined}
-      onSaved={setSaved}
+      onSaved={onSaved}
     />
   );
 }

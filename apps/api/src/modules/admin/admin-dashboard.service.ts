@@ -1,3 +1,4 @@
+import { reviewAnalytics } from '../../common/review-analytics';
 import { market, citySlug, foodSlug } from '../../common/market';
 import { Injectable } from '@nestjs/common';
 import { BusinessStatus } from '@biznes/database';
@@ -10,6 +11,7 @@ export class AdminDashboardService {
 
   async getDashboard(): Promise<AdminDashboard> {
     const [
+      reviewDays,
       ratings,
       topAreas,
       statusGroups,
@@ -19,6 +21,7 @@ export class AdminDashboardService {
       openReportsCount,
       photosPendingCount,
     ] = await Promise.all([
+      reviewAnalytics(this.prisma, { admin: true }),
       this.prisma.review.groupBy({
         by: ['rating'],
         where: { business: market, status: 'PUBLISHED' },
@@ -58,6 +61,7 @@ JOIN "Category" food ON food.id=cat."parentId" AND food.slug=${foodSlug}
     }
 
     return {
+      reviewDays,
       topAreas,
       publishedRatings: ratings.map(({ rating, _count }) => ({
         rating,

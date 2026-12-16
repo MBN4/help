@@ -1,3 +1,4 @@
+import { toStoredPhonePK } from '../utils';
 import { z } from 'zod';
 import { roleSchema } from '../enums';
 
@@ -23,6 +24,7 @@ export const authUserSchema = z.object({
   id: z.string().uuid(),
   email: z.string().email(),
   name: z.string(),
+  phone: z.string().nullable().optional(),
   bio: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   role: roleSchema,
@@ -32,7 +34,18 @@ export const authUserSchema = z.object({
 export type AuthUser = z.infer<typeof authUserSchema>;
 
 export const updateProfileRequestSchema = z.object({
-  name: z.string().min(2).max(100).optional(),
+  name: z.string().trim().min(2).max(100).optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(50)
+    .refine(
+      (value) => toStoredPhonePK(value) !== null,
+      'Enter a valid Pakistani mobile number.',
+    )
+    .transform((value) => toStoredPhonePK(value))
+    .nullable()
+    .optional(),
   bio: z.string().max(500).nullable().optional(),
   avatarUrl: z.string().url().nullable().optional(),
 });

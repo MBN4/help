@@ -22,6 +22,7 @@ export function ReviewList({
   });
 
   const [localReviews, setLocalReviews] = React.useState(reviews);
+  React.useEffect(() => setLocalReviews(reviews), [reviews]);
   const [votedIds, setVotedIds] = React.useState<Set<string>>(new Set());
 
   React.useEffect(() => {

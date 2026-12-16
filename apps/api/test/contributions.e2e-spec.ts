@@ -99,13 +99,20 @@ describe('Contributions (e2e)', () => {
       .set(...CSRF_HEADER)
       .set('Cookie', cookie)
       .send({
-        rating: 4,
-        subRatings: { food: 4, service: 5 },
+        rating: 4.5,
+        subRatings: { food: 3.5, service: 5 },
         title: 'Good',
         body: 'Solid experience.',
       })
       .expect(200);
-    expect(created.body.data.rating).toBe(4);
+    expect(created.body.data.rating).toBe(4.5);
+    expect(created.body.data.subRatings.food).toBe(3.5);
+    await request(app.getHttpServer())
+      .put(`/api/v1/businesses/${businessId}/review`)
+      .set(...CSRF_HEADER)
+      .set('Cookie', cookie)
+      .send({ rating: 4.25 })
+      .expect(400);
     const reviewId = created.body.data.id as string;
 
     const edited = await request(app.getHttpServer())
@@ -248,8 +255,9 @@ describe('Contributions (e2e)', () => {
       .patch('/api/v1/users/me')
       .set(...CSRF_HEADER)
       .set('Cookie', cookie)
-      .send({ bio: 'Karachi-based foodie.' })
+      .send({ phone: '0300 5559992', bio: 'Lahore foodie.' })
       .expect(200);
-    expect(res.body.data.bio).toBe('Karachi-based foodie.');
+    expect(res.body.data.bio).toBe('Lahore foodie.');
+    expect(res.body.data.phone).toBe('+923005559992');
   });
 });

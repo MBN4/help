@@ -300,13 +300,51 @@ header[data-overlay='false'] {
 }
 .city-controls .city-dot:before {
   content: '';
+  display: block;
+  transition:
+    width 0.3s,
+    background-color 0.3s;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #ffffff70;
 }
+.city-controls .city-dot {
+  width: auto;
+  padding: 0 3px;
+}
 .city-dot[aria-current='true']:before {
   background: white;
+  width: 20px;
+  border-radius: 99px;
+}
+.city-controls {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.hero-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: end;
+  text-shadow: 0 1px 8px #0009;
+  animation: arrive 0.5s ease-out both;
+}
+.hero-caption-link {
+  color: #ffda8c;
+  font-weight: 600;
+}
+.hero-caption-link:hover {
+  text-decoration: underline;
+}
+@media (max-width: 639px) {
+  .hero-caption {
+    order: 3;
+    width: 100%;
+    align-items: flex-start;
+    text-align: start;
+  }
 }
 .category-grid a {
   border-radius: 18px;
@@ -666,6 +704,60 @@ header[data-overlay='false'] {
 .pick-copy {
   overflow-wrap: anywhere;
 }
+.pick-stage {
+  position: relative;
+}
+.pick-nav {
+  position: absolute;
+  inset-inline-end: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pick-progress {
+  display: flex;
+  gap: 4px;
+  margin-inline-end: 6px;
+}
+.pick-progress span {
+  position: relative;
+  width: 18px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #ffffff33;
+}
+.pick-progress span[data-ad] {
+  background: #fcd34d55;
+}
+.pick-progress span[data-active]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: white;
+  transform-origin: left;
+}
+.pick-progress span[data-running]::after {
+  animation: pick-progress linear both;
+  animation-duration: inherit;
+}
+@keyframes pick-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pick-ad-art {
+  color: #fcd34d;
+  background:
+    radial-gradient(circle at 30% 30%, #f59e0b55, transparent 60%),
+    linear-gradient(135deg, #7c2d12, #be123c);
+}
+@media (max-width: 639px) {
+  .pick-progress {
+    display: none;
+  }
+}
 .profile-overview h1 {
   overflow-wrap: anywhere;
 }
@@ -804,6 +896,9 @@ header[data-overlay='false'] {
     linear-gradient(110deg, #121f39, #343068 68%, #923951);
   overflow-wrap: anywhere;
 }
+.owner-cover :is(h1, h2, h3) {
+  color: white;
+}
 @media (prefers-reduced-motion: no-preference) {
   .owner-progress > div:last-child > div {
     transform-origin: left;
@@ -825,4 +920,87 @@ header[data-overlay='false'] {
   .owner-listing > div:last-child a {
     padding-inline: 8px;
   }
+}
+
+.review-plots div:has(> input[type='range']:focus-visible) {
+  outline: 2px solid #0d9488;
+  outline-offset: 5px;
+}
+.metric::before,
+.metric::after {
+  pointer-events: none;
+}
+.metric:is(a, button) {
+  cursor: pointer;
+  text-align: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .review-plots .surface-card {
+    animation: arrive 0.4s ease-out backwards;
+  }
+  .plot-line {
+    animation: reveal-reviews 1s cubic-bezier(0.22, 0.68, 0.28, 1) backwards;
+  }
+  .plot-fill {
+    animation: reveal-reviews 1s ease-out backwards;
+  }
+  .plot-marker {
+    transition:
+      left 0.14s,
+      top 0.14s;
+  }
+  .plot-bar {
+    transform-origin: bottom;
+    animation: rise-reviews 0.65s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  button.metric:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 22px #101e361c;
+  }
+  .metric:is(a, button):active {
+    transform: scale(0.97);
+  }
+}
+@keyframes rise-reviews {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes reveal-reviews {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Custom scrollbars — slim, rounded, brand-tinted on hover. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--ink) / 0.22) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--ink) / 0.2);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--brand-500) / 0.75);
+}
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }

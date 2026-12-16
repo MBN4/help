@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import type { BusinessAggregates } from '@biznes/shared';
+import { reviewScores, type BusinessAggregates } from '@biznes/shared';
 import { RatingBadge } from './rating-badge';
 
 /** Reviews header: big average, star row, and one proportional bar per star level (5 → 1). */
@@ -28,26 +28,31 @@ export async function RatingSummary({
         aria-label={t('ratingBreakdown')}
         className="w-full max-w-md flex-1 space-y-1.5"
       >
-        {([5, 4, 3, 2, 1] as const).map((stars) => {
-          const count = aggregates.ratingBreakdown[stars];
-          const percent = (count / aggregates.reviewCount) * 100;
-          return (
-            <li key={stars} className="flex items-center gap-3 text-sm">
-              <span className="w-12 shrink-0 text-muted-foreground">
-                {t('starsLabel', { count: stars })}
-              </span>
-              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
-                <span
-                  className="block h-full rounded-full bg-[#f43939]"
-                  style={{ width: `${percent}%` }}
-                />
-              </span>
-              <span className="w-6 shrink-0 text-end tabular-nums text-muted-foreground">
-                {count}
-              </span>
-            </li>
-          );
-        })}
+        {reviewScores
+          .filter(
+            (score) =>
+              Number.isInteger(score) || aggregates.ratingBreakdown[score],
+          )
+          .map((stars) => {
+            const count = aggregates.ratingBreakdown[stars] ?? 0;
+            const percent = (count / aggregates.reviewCount) * 100;
+            return (
+              <li key={stars} className="flex items-center gap-3 text-sm">
+                <span className="w-16 shrink-0 text-muted-foreground">
+                  {t('starsLabel', { count: stars })}
+                </span>
+                <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+                  <span
+                    className="block h-full rounded-full bg-[#f43939]"
+                    style={{ width: `${percent}%` }}
+                  />
+                </span>
+                <span className="w-6 shrink-0 text-end tabular-nums text-muted-foreground">
+                  {count}
+                </span>
+              </li>
+            );
+          })}
       </ul>
     </div>
   );
