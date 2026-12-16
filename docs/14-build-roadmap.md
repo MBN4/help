@@ -1,5 +1,9 @@
 # Build Roadmap
 
+## Shipped after the original roadmap
+
+Biznes now includes daily recommendations, searchable owner listings, shortcuts to listing editors, admin charts, account switching and generated local credentials. See [release history](PROGRESS.md) for details. Production rollout and external provider configuration remain separate operations.
+
 This doc didn't exist before Phase 10 despite being referenced in the phase kickoff prompts — like
 [`13-devops-deployment.md`](13-devops-deployment.md) before Phase 9, it was assumed to exist and never written.
 Drafted at Phase 10 kickoff per the standing "draft missing numbered docs for review" convention. It's the

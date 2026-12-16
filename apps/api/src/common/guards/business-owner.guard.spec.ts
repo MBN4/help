@@ -1,5 +1,5 @@
 import { ExecutionContext } from '@nestjs/common';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import { AppException } from '../exceptions/app.exception';
 import { BusinessOwnerGuard } from './business-owner.guard';
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { ResolveReportRequest } from '@buisnez/shared';
+import type { ResolveReportRequest } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { RevalidateService } from '../../integrations/revalidate/revalidate.service';

@@ -1,1 +1,5 @@
+if git diff --cached --name-only --diff-filter=ACMRT | grep -Eq '(^|/)([^/]*\.env(\..*)?|\.envrc|[^/]*\.(pem|key|p12|pfx))$'; then
+  echo "Environment files and private key files must stay outside Git." >&2
+  exit 1
+fi
 pnpm exec lint-staged

@@ -1,6 +1,10 @@
-# 17 — Design Overhaul (Yelp-style layout, Buisnez brand)
+# 17 — Design Overhaul (Yelp-style layout, Biznes brand)
 
-A **presentation-only** redesign. It rebuilds the visual layer and key page layouts to feel like a modern, photo-forward discovery site (the patterns that make Yelp work) while keeping Buisnez's own brand, and **without changing any feature, API, route, schema, or business logic.**
+## Scope of this document
+
+This is a historical implementation brief. Use the [current setup guide](../README.md), [frontend reference](07-frontend.md) and [release history](PROGRESS.md) for the shipped Biznes experience. Tests read environment settings at runtime. Never include live credentials in prompts or screenshots.
+
+A **presentation-only** redesign. It rebuilds the visual layer and key page layouts to feel like a modern, photo-forward discovery site (the patterns that make Yelp work) while keeping Biznes's own brand, and **without changing any feature, API, route, schema, or business logic.**
 
 > **Update — Phase 12 (Yelp-style UI pass):** colours, fonts, header, home, search, profile and city pages
 > were reworked again toward Yelp's structure; the palette and typography below are **superseded** (crimson
@@ -21,13 +25,13 @@ A **presentation-only** redesign. It rebuilds the visual layer and key page layo
 ## Brand boundary (non-negotiable)
 
 - **Adopt (patterns — fine to use):** dual-field search, sticky header, category bar, photo hero, activity-card feed, category tiles, city→searches block, list+map results, tabbed profile, hover/loading motion.
-- **Never copy (trade dress — do not use):** Yelp's logo/wordmark, its red (`#FF1A1A`/`#D32323`), its proprietary fonts, its illustrations, or its exact wording. Use Buisnez colors, fonts, icons (lucide), and original copy.
+- **Never copy (trade dress — do not use):** Yelp's logo/wordmark, its red (`#FF1A1A`/`#D32323`), its proprietary fonts, its illustrations, or its exact wording. Use Biznes colors, fonts, icons (lucide), and original copy.
 
 ---
 
 ## Design tokens
 
-Define these as CSS variables + Tailwind theme in `@buisnez/config`. Replace the Phase 3 tokens.
+Define these as CSS variables + Tailwind theme in `@biznes/config`. Replace the Phase 3 tokens.
 
 ### Color
 
@@ -56,7 +60,7 @@ Define these as CSS variables + Tailwind theme in `@buisnez/config`. Replace the
 --closed: #B42318;        /* "Closed" — sparingly */
 ```
 
-- **Primary buttons:** emerald-700 → emerald-500 on hover. **Accent/CTA pills:** saffron. **Header:** emerald-900 with white text (Buisnez's answer to Yelp's charcoal bar).
+- **Primary buttons:** emerald-700 → emerald-500 on hover. **Accent/CTA pills:** saffron. **Header:** emerald-900 with white text (Biznes's answer to Yelp's charcoal bar).
 
 ### Typography
 
@@ -75,14 +79,14 @@ Define these as CSS variables + Tailwind theme in `@buisnez/config`. Replace the
 
 ### Header (sticky, emerald-900)
 
-- Left: Buisnez logo (wordmark; commission/replace the placeholder).
+- Left: Biznes logo (wordmark; commission/replace the placeholder).
 - Center: **dual-field search** — “Find” (business/category) + “Near” (city/area, defaults to Lahore) + a round saffron/emerald search button. Collapses to a single tap-to-open search on mobile.
 - Right: “For Business”, “Write a Review”, “Log In”, and a filled **“Sign Up”** button.
 - Second row: **category bar** with dropdown menus (Restaurants, Health, Beauty, Automotive, Home Services, Entertainment, More) → each links into `/[city]/[category]`.
 
 ### Footer (light `--canvas`)
 
-- Multi-column: About · Discover · For Business · Cities · Languages (English now; Urdu/Roman Urdu listed as “coming soon”). Buisnez copyright + “Made in Pakistan”.
+- Multi-column: About · Discover · For Business · Cities · Languages (English now; Urdu/Roman Urdu listed as “coming soon”). Biznes copyright + “Made in Pakistan”.
 
 ---
 
@@ -93,7 +97,7 @@ Rebuild `/` with these bands, top to bottom. Each names the data source — **us
 1. **Hero** — full-width Lahore cityscape/food photo, dark gradient overlay, big headline + the dual-field search centered on it. (Static asset; no new API.)
 2. **Recent Activity feed** — responsive **3-col grid (1 col mobile, 2 tablet)** of photo-led cards: reviewer avatar + name + timestamp, business photo, business name, gold stars + count, review snippet with “Read more”, and a row of action icons (helpful, etc.). Source: recent reviews + recent photos (the Phase 2 “recent” discovery data). _If a combined public activity feed isn’t already exposed, a single read-only endpoint may be added — see the guardrail below._
 3. **Popular categories** — tile grid (2×4), each an icon (lucide) + label + subtle hover. Source: categories.
-4. **Explore by city** — selectable **city chips** (lead with Lahore), and under the active city, columns of **“Popular in {city}”** and **“Trending in {city}”**. Source: categories + the existing trending discovery block. **Do NOT fabricate “Top/Seasonal Searches”** — Buisnez doesn’t track search terms; use categories/trending instead (or omit).
+4. **Explore by city** — selectable **city chips** (lead with Lahore), and under the active city, columns of **“Popular in {city}”** and **“Trending in {city}”**. Source: categories + the existing trending discovery block. **Do NOT fabricate “Top/Seasonal Searches”** — Biznes doesn’t track search terms; use categories/trending instead (or omit).
 5. **Featured & Highly-rated** — horizontal scroll rows of `BusinessCard`s. Source: featured + highly-rated (Bayesian) discovery blocks.
 6. **Recently reviewed** — compact link list of business names. Source: recent.
 
@@ -132,7 +136,7 @@ Gold (`--star-gold`), half-star support, always paired with the numeric value + 
 
 ## Acceptance
 
-- Homepage, search results (list+map), city/category pages, and business profile are visually rebuilt to this spec; the app looks like a designed, photo-forward discovery product with Buisnez’s emerald/saffron identity — clearly not a Yelp brand copy.
+- Homepage, search results (list+map), city/category pages, and business profile are visually rebuilt to this spec; the app looks like a designed, photo-forward discovery product with Biznes’s emerald/saffron identity — clearly not a Yelp brand copy.
 - Zero feature/API/route/schema/logic changes (except an optional single read-only endpoint, if unavoidable, logged).
 - Motion is tasteful and respects reduced-motion; loading uses skeletons.
 - `pnpm lint && typecheck && build` clean; full backend + Playwright suites still green (fix only selectors that legitimately moved); a11y checks still pass.

@@ -1,13 +1,13 @@
 # Engineering Conventions
 
-These conventions apply across the Buisnez monorepo.
+These conventions apply across the Biznes monorepo.
 
 ## TypeScript
 
 - Use TypeScript for all application and package code.
 - Keep TypeScript strict; do not introduce `any`.
 - Use kebab-case for files and PascalCase for React components.
-- Keep shared contracts in `@buisnez/shared` and import them from both applications.
+- Keep shared contracts in `@biznes/shared` and import them from both applications.
 - Prefer narrow, explicit return types for public functions and controllers.
 
 ## Architecture
@@ -46,6 +46,6 @@ These conventions apply across the Buisnez monorepo.
 - Use pnpm workspace commands from the repository root.
 - Use Turborepo for cross-package `dev`, `lint`, `typecheck`, `test`, and `build` tasks.
 - Use Conventional Commits.
-- Keep secrets in ignored `.env` files; commit only `.env.example` templates.
+- Keep all environment files out of Git and Docker build contexts. Update `scripts/setup-local.mjs` and the [configuration guide](13-devops-deployment.md#environment-variables) when introducing settings. Never paste passwords or tokens into documentation or tests.
 - Run `pnpm lint`, `pnpm typecheck`, and `pnpm build` before submitting changes.
 - Do not add feature code to Phase 0 beyond the health endpoint.

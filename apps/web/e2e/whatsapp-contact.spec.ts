@@ -1,13 +1,12 @@
+import { requiredSetting } from './local-config';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 
-const DB_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://buisnez:buisnez@localhost:5544/buisnez';
-const OWNER_EMAIL = 'owner@buisnez.pk';
-const OWNER_PASSWORD = 'Password123!';
+const DB_URL = requiredSetting('DATABASE_URL');
+const OWNER_EMAIL = 'owner@biznes.pk';
+const OWNER_PASSWORD = requiredSetting('SEED_OWNER_PASSWORD');
 const SCREENSHOT_DIR = path.join(__dirname, '../../../docs/screenshots');
 
 function psql(sql: string): string {
@@ -87,7 +86,7 @@ test.describe('WhatsApp contact', () => {
     const url = new URL(href);
     expect(`${url.origin}${url.pathname}`).toBe('https://wa.me/923001234567');
     expect(url.searchParams.get('text')).toBe(
-      'Hi, I found you on Buisnez and wanted to ask about...',
+      'Hi, I found you on Biznes and wanted to ask about...',
     );
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, 'whatsapp-dedicated-number.png'),

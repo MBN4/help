@@ -2,7 +2,7 @@ import type {
   BusinessProfile,
   BusinessReview,
   BusinessSummary,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { SITE_URL } from './metadata';
 
 const PRICE_SYMBOL: Record<string, string> = {

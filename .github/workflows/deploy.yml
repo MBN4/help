@@ -10,8 +10,10 @@ jobs:
       - uses: pnpm/action-setup@v4
         with: { version: 9.15.0 }
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: pnpm }
+        with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @biznes/database db:generate
+      - run: pnpm --filter @biznes/database --filter @biznes/shared build
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build
@@ -25,4 +27,4 @@ jobs:
         uses: bervProject/railway-deploy@v1
         with:
           railway_token: ${{ secrets.RAILWAY_TOKEN }}
-          service: buisnez-api
+          service: ${{ vars.RAILWAY_SERVICE || 'biznes-api' }}

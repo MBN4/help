@@ -1,5 +1,5 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import type { CategoryDetail, CategoryNode } from '@buisnez/shared';
+import type { CategoryDetail, CategoryNode } from '@biznes/shared';
 import { Public } from '../../common/decorators/public.decorator';
 import { CategoriesService } from './categories.service';
 

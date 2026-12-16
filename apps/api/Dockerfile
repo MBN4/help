@@ -1,7 +1,7 @@
-# Production image for @buisnez/api. Built from the monorepo root so pnpm workspace deps
-# (@buisnez/database, @buisnez/shared) resolve correctly.
+# Production image for @biznes/api. Built from the monorepo root so pnpm workspace deps
+# (@biznes/database, @biznes/shared) resolve correctly.
 #
-#   docker build -f apps/api/Dockerfile -t buisnez-api .
+#   docker build -f apps/api/Dockerfile -t biznes-api .
 #
 # Railway (or any Docker-based host) should point its build context at the repo root with this
 # Dockerfile path — see docs/13-devops-deployment.md "Production deploy" for the full setup.
@@ -25,10 +25,10 @@ RUN pnpm install --frozen-lockfile
 
 FROM deps AS build
 COPY . .
-RUN pnpm --filter @buisnez/database run db:generate \
-  && pnpm --filter @buisnez/database run build \
-  && pnpm --filter @buisnez/shared run build \
-  && pnpm --filter @buisnez/api run build
+RUN pnpm --filter @biznes/database run db:generate \
+  && pnpm --filter @biznes/database run build \
+  && pnpm --filter @biznes/shared run build \
+  && pnpm --filter @biznes/api run build
 
 FROM base AS runtime
 ENV NODE_ENV=production

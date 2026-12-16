@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import type { Request } from 'express';
 
 export interface RequestUser {

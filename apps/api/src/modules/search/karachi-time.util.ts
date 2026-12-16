@@ -1,4 +1,4 @@
-import type { DayOfWeek } from '@buisnez/database';
+import type { DayOfWeek } from '@biznes/database';
 
 const WEEKDAY_TO_DOW: Record<string, DayOfWeek> = {
   Monday: 'MONDAY',

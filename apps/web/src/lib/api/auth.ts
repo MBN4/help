@@ -9,7 +9,7 @@ import {
   type ResetPasswordRequest,
   type UpdateProfileRequest,
   type VerifyEmailRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { apiRequest } from './client';
 
 export async function register(body: RegisterRequest) {

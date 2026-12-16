@@ -1,11 +1,11 @@
 {
   "whatsapp": {
-    "prefilledMessage": "Hi, I found you on Buisnez and wanted to ask about..."
+    "prefilledMessage": "Hi, I found you on Biznes and wanted to ask about..."
   },
   "common": {
-    "appName": "Buisnez",
+    "appName": "Biznes",
     "tagline": "Discover trusted local businesses in Pakistan",
-    "searchPlaceholder": "Search businesses, categories, or areas",
+    "searchPlaceholder": "Search places or services",
     "loading": "Loading…",
     "viewAll": "View all",
     "reviewsCount": "{count, plural, =0 {No reviews} one {# review} other {# reviews}}",
@@ -41,10 +41,11 @@
     "current": "Showing: {city}"
   },
   "home": {
-    "metaTitle": "Buisnez — Discover Trusted Local Businesses in Pakistan",
+    "metaTitle": "Biznes — Discover Trusted Local Businesses in Pakistan",
     "metaDescription": "Find and review restaurants, clinics, salons, and services across Lahore, Karachi, Islamabad, and all of Pakistan.",
-    "heroTitle": "Find trusted businesses near you",
-    "heroSubtitle": "Real reviews from real people, across Pakistan",
+    "heroTitle": "Discover your",
+    "heroEmphasis": "local favourites",
+    "heroSubtitle": "Find restaurants, shops and services across Pakistan.",
     "searchCta": "Search",
     "popularCategories": "Popular categories",
     "popularCities": "Popular cities",
@@ -73,7 +74,7 @@
     "justNow": "Just now"
   },
   "search": {
-    "metaTitle": "Search Businesses — Buisnez",
+    "metaTitle": "Search Businesses — Biznes",
     "metaDescription": "Search and filter thousands of local businesses across Pakistan by category, city, rating, and more.",
     "title": "Search results",
     "resultsCount": "{count, plural, =0 {No results} one {# result} other {# results}}",
@@ -111,8 +112,8 @@
     "goToPage": "Page {page}"
   },
   "city": {
-    "metaTitle": "Local Businesses in {city} — Buisnez",
-    "metaDescription": "Discover top-rated {city} businesses across every category on Buisnez.",
+    "metaTitle": "Local Businesses in {city} — Biznes",
+    "metaDescription": "Discover top-rated {city} businesses across every category on Biznes.",
     "intro": "Explore trusted businesses in {city}, from restaurants to home services.",
     "browseCategories": "Browse categories in {city}",
     "topBusinesses": "Top businesses in {city}",
@@ -120,7 +121,7 @@
     "notFound": "We couldn't find that city."
   },
   "cityCategory": {
-    "metaTitle": "Best {category} in {city} — Buisnez",
+    "metaTitle": "Best {category} in {city} — Biznes",
     "metaDescription": "Compare ratings, prices, and reviews for the best {category} in {city}, Pakistan.",
     "heading": "Best {category} in {city}",
     "resultsSubtitle": "{count, plural, =0 {No businesses found} one {# business} other {# businesses}} in {city}",
@@ -179,8 +180,8 @@
     "ariaLabel": "Breadcrumb"
   },
   "footer": {
-    "about": "About Buisnez",
-    "howItWorks": "How Buisnez works",
+    "about": "About Biznes",
+    "howItWorks": "How Biznes works",
     "trustSafety": "Trust & safety",
     "forBusinesses": "For businesses",
     "claimBusiness": "Claim your business",
@@ -197,19 +198,25 @@
     "languageUrduSoon": "Urdu (coming soon)",
     "languageRomanUrduSoon": "Roman Urdu (coming soon)",
     "madeInPakistan": "Made in Pakistan",
-    "copyright": "© {year} Buisnez. All rights reserved.",
+    "copyright": "© {year} Biznes. All rights reserved.",
     "privacy": "Privacy Policy"
   },
   "priceTier": {
-    "ONE": "$",
-    "TWO": "$$",
-    "THREE": "$$$",
-    "FOUR": "$$$$"
+    "ONE": "Budget",
+    "TWO": "Moderate",
+    "THREE": "Premium",
+    "FOUR": "Luxury"
   },
   "auth": {
-    "registerTitle": "Sign up for Buisnez",
+    "registerTitle": "Sign up for Biznes",
     "registerSubtitle": "Join to review, favourite, and follow local businesses across Pakistan.",
-    "loginTitle": "Log in to Buisnez",
+    "adminTitle": "Admin sign-in",
+    "adminSwitch": "You’re signed in as {email}. Sign in with an admin or moderator account to switch accounts in this browser.",
+    "adminPrompt": "Use an admin or moderator account to access the dashboard.",
+    "adminDenied": "This account doesn’t have access to the admin panel.",
+    "backAccount": "Back to my account",
+    "backHome": "Back to home",
+    "loginTitle": "Log in to Biznes",
     "loginSubtitle": "Welcome back. Pick up where you left off.",
     "nameLabel": "Full name",
     "emailLabel": "Email",
@@ -613,11 +620,11 @@
     "accountErrorDescription": "We couldn't load your account right now."
   },
   "privacy": {
-    "metaTitle": "Privacy Policy — Buisnez",
-    "metaDescription": "How Buisnez collects, uses and protects your personal information.",
+    "metaTitle": "Privacy Policy — Biznes",
+    "metaDescription": "How Biznes collects, uses and protects your personal information.",
     "title": "Privacy Policy",
     "lastUpdated": "Last updated: 2 October 2026",
-    "intro": "Buisnez helps people across Pakistan discover local businesses and share honest reviews. This policy explains what personal information we collect when you use Buisnez, why we collect it, who we share it with and the choices you have. By using Buisnez you agree to the practices described here.",
+    "intro": "Biznes helps people across Pakistan discover local businesses and share honest reviews. This policy explains what personal information we collect when you use Biznes, why we collect it, who we share it with and the choices you have. By using Biznes you agree to the practices described here.",
     "contentsLabel": "Contents",
     "contactHeading": "Contact us",
     "contactBody": "If you have questions about this policy, want a copy of your information, or want your account or content removed, write to us at:",
@@ -626,7 +633,7 @@
         "id": "information-we-collect",
         "heading": "Information we collect",
         "paragraphs": [
-          "We collect only what we need to run Buisnez. This includes:"
+          "We collect only what we need to run Biznes. This includes:"
         ],
         "items": [
           "Account details: your name, email address and password. Your password is stored only as a one-way hash, so we cannot read it. You may also add an optional phone number, short bio and profile photo.",
@@ -643,7 +650,7 @@
           "To create and secure your account, including emailing you to verify your address and reset your password.",
           "To publish your reviews, photos and public profile, and to show you relevant businesses near you.",
           "To moderate content, investigate reports and prevent spam, fraud and abuse.",
-          "To understand how Buisnez is used and to find and fix errors, so we can improve the service.",
+          "To understand how Biznes is used and to find and fix errors, so we can improve the service.",
           "To meet legal obligations and respond to lawful requests."
         ]
       },
@@ -677,13 +684,13 @@
         "id": "service-providers",
         "heading": "Who we share information with",
         "paragraphs": [
-          "We share personal information only with service providers that help us run Buisnez, and only as needed for that purpose:"
+          "We share personal information only with service providers that help us run Biznes, and only as needed for that purpose:"
         ],
         "items": [
           "Hosting, database and file storage providers that store the information described above.",
           "Email delivery providers that send verification and password-reset emails.",
           "Analytics and error-monitoring providers described above, when enabled.",
-          "OpenStreetMap: maps on Buisnez load map tiles from OpenStreetMap servers, so your IP address and the area of the map you view are visible to them.",
+          "OpenStreetMap: maps on Biznes load map tiles from OpenStreetMap servers, so your IP address and the area of the map you view are visible to them.",
           "Google or Facebook, if you choose to sign in with them."
         ]
       },
@@ -691,14 +698,14 @@
         "id": "legal-and-moderation",
         "heading": "Moderation and legal disclosures",
         "paragraphs": [
-          "Our moderators and administrators can see your account and content as needed to review reports and enforce our rules. Business owners can see public reviews of their listing, not your private details. We may disclose information if required by law, to protect people’s safety, or to protect Buisnez and its users from fraud or abuse."
+          "Our moderators and administrators can see your account and content as needed to review reports and enforce our rules. Business owners can see public reviews of their listing, not your private details. We may disclose information if required by law, to protect people’s safety, or to protect Biznes and its users from fraud or abuse."
         ]
       },
       {
         "id": "retention",
         "heading": "How long we keep information",
         "paragraphs": [
-          "We keep your information for as long as your account is active and as needed to provide Buisnez, resolve disputes, prevent abuse and meet legal requirements. Removed content and closed accounts may remain in backups for a limited period before they are permanently deleted."
+          "We keep your information for as long as your account is active and as needed to provide Biznes, resolve disputes, prevent abuse and meet legal requirements. Removed content and closed accounts may remain in backups for a limited period before they are permanently deleted."
         ]
       },
       {
@@ -722,14 +729,14 @@
         "id": "children",
         "heading": "Children",
         "paragraphs": [
-          "Buisnez is not directed to children under 13, and we do not knowingly collect personal information from them. If you believe a child has given us personal information, contact us and we will remove it."
+          "Biznes is not directed to children under 13, and we do not knowingly collect personal information from them. If you believe a child has given us personal information, contact us and we will remove it."
         ]
       },
       {
         "id": "international",
         "heading": "Where your information is processed",
         "paragraphs": [
-          "Buisnez is made in Pakistan, but our service providers may process information on servers in other countries. By using Buisnez you understand that your information may be transferred to and processed in those locations."
+          "Biznes is made in Pakistan, but our service providers may process information on servers in other countries. By using Biznes you understand that your information may be transferred to and processed in those locations."
         ]
       },
       {

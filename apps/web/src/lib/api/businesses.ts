@@ -5,7 +5,7 @@ import {
   businessReviewSchema,
   businessSummarySchema,
   type BusinessSearchQuery,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { apiRequest } from './client';
 
 export type SearchBusinessesParams = Partial<BusinessSearchQuery>;

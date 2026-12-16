@@ -1,3 +1,4 @@
+import { requiredSetting } from './local-config';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -5,11 +6,9 @@ import { test, expect, type Page } from '@playwright/test';
 
 const API_BASE = process.env.E2E_API_URL ?? 'http://localhost:4000/api/v1';
 const API_LOG_PATH = process.env.E2E_API_LOG_PATH ?? '/tmp/api-server.log';
-const DB_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://buisnez:buisnez@localhost:5544/buisnez';
-const ADMIN_EMAIL = 'admin@buisnez.pk';
-const ADMIN_PASSWORD = 'Password123!';
+const DB_URL = requiredSetting('DATABASE_URL');
+const ADMIN_EMAIL = 'admin@biznes.pk';
+const ADMIN_PASSWORD = requiredSetting('SEED_ADMIN_PASSWORD');
 
 /**
  * Phase 8 trust/safety & anti-spam Playwright coverage: automated moderation scoring, verified-reviewer
@@ -123,9 +122,9 @@ test.describe('Phase 8: trust, safety & anti-spam', () => {
   let spamBusiness: TestBusiness;
   let ownedBusiness: TestBusiness;
   const reviewerEmail = uniqueEmail('reviewer');
-  const reviewerPassword = 'CorrectHorse123!';
+  const reviewerPassword = randomUUID();
   const ownerEmail = uniqueEmail('owner');
-  const ownerPassword = 'CorrectHorse123!';
+  const ownerPassword = randomUUID();
   let heldReviewId = '';
 
   test.beforeAll(() => {
@@ -232,7 +231,7 @@ test.describe('Phase 8: trust, safety & anti-spam', () => {
     const response = await page.request.put(
       `${API_BASE}/businesses/${ownedBusiness.id}/review`,
       {
-        headers: { 'x-requested-with': 'buisnez-web' },
+        headers: { 'x-requested-with': 'biznes-web' },
         data: { rating: 5, body: 'My own business is the best, obviously.' },
       },
     );

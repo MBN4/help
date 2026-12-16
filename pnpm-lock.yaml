@@ -34,10 +34,10 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.716.0
         version: 3.1138.0
-      '@buisnez/database':
+      '@biznes/database':
         specifier: workspace:*
         version: link:../../packages/database
-      '@buisnez/shared':
+      '@biznes/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@nest-lab/throttler-storage-redis':
@@ -101,7 +101,7 @@ importers:
         specifier: ^4.6.5
         version: 4.6.5
     devDependencies:
-      '@buisnez/config':
+      '@biznes/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@nestjs/cli':
@@ -152,7 +152,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@buisnez/shared':
+      '@biznes/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@radix-ui/react-checkbox':
@@ -219,7 +219,7 @@ importers:
       '@axe-core/playwright':
         specifier: ^4.13.0
         version: 4.13.0(playwright-core@1.48.0)
-      '@buisnez/config':
+      '@biznes/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@playwright/test':
@@ -287,7 +287,7 @@ importers:
         specifier: ^5.6.0
         version: 5.6.0
     devDependencies:
-      '@buisnez/config':
+      '@biznes/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -312,7 +312,7 @@ importers:
         specifier: ^4.6.5
         version: 4.6.5
     devDependencies:
-      '@buisnez/config':
+      '@biznes/config':
         specifier: workspace:*
         version: link:../config
       '@types/jest':

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
@@ -5,7 +6,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
-const CSRF_HEADER = ['X-Requested-With', 'buisnez-web'] as const;
+const CSRF_HEADER = ['X-Requested-With', 'biznes-web'] as const;
 
 function findSetCookie(
   res: request.Response,
@@ -27,7 +28,7 @@ describe('Auth (e2e)', () => {
   let prisma: PrismaService;
   let sharedAccessCookie: string;
   const email = `e2e-auth-${Date.now()}@example.com`;
-  const password = 'super-secret-123';
+  const password = randomUUID();
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({

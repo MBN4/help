@@ -1,8 +1,14 @@
 # Search & Discovery
 
+## Suggestions and daily picks
+
+After three characters and a 300 ms pause, search requests up to four matching businesses scoped to the selected category and city. A suggestion opens its public profile. Normal submission opens the complete results page.
+
+Daily picks rotate through up to 30 rating-sorted matches using the Pakistan calendar day. Filters include city, food and dining, open now and a minimum rating of four. “Show another” advances within that set. Browser storage keeps filters per account on that device. Saved businesses use the authenticated favourites API. No search history or location permission is required.
+
 `GET /api/v1/businesses` is the single search/listing endpoint the public site's search, category pages, and
 city pages all call with different query params. All params are validated by one Zod schema,
-`businessSearchQuerySchema`, in `@buisnez/shared`, used by both `apps/api` and (later) `apps/web`.
+`businessSearchQuerySchema`, in `@biznes/shared`, used by both `apps/api` and (later) `apps/web`.
 
 ## Query params
 

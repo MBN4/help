@@ -7,7 +7,7 @@ import {
   type BusinessProfile,
   type BusinessReview,
   type UploadedPhoto,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { createOrUpdateReview } from '@/lib/api';
 import { authErrorKey } from '@/lib/utils/api-error-message';
 import { trackEvent } from '@/lib/analytics/posthog';

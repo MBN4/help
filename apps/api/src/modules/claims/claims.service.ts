@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Role } from '@buisnez/database';
-import type { Claim, CreateClaimRequest } from '@buisnez/shared';
+import { Role } from '@biznes/database';
+import type { Claim, CreateClaimRequest } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { MailService } from '../../integrations/mail/mail.service';

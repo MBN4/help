@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { BusinessFeatureRef } from '@buisnez/shared';
+import type { BusinessFeatureRef } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AuthUser } from '@buisnez/shared';
+import type { AuthUser } from '@biznes/shared';
 import { ApiError, getMe } from '@/lib/api';
 
 export const SESSION_QUERY_KEY = ['session'];

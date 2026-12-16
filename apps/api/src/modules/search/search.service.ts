@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { Prisma, PriceTier } from '@buisnez/database';
+import { Prisma, PriceTier } from '@biznes/database';
 import type {
   BusinessSearchQuery,
   BusinessSummary,
   PaginationMeta,
-} from '@buisnez/shared';
-import { DEFAULT_SEARCH_RADIUS_METERS } from '@buisnez/shared';
+} from '@biznes/shared';
+import { DEFAULT_SEARCH_RADIUS_METERS } from '@biznes/shared';
 import type { Redis } from 'ioredis';
 import { REDIS_CLIENT } from '../../integrations/redis/redis.constants';
 import { PrismaService } from '../../prisma/prisma.service';

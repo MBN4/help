@@ -1,5 +1,14 @@
 # Project Progress
 
+## Biznes release · 16 December 2026
+
+- Renamed the application, workspace packages, demo identities and CSRF client header. Earlier phase notes and archived screenshots record the development history.
+- Added Pakistan city photography, local demo illustrations, a bounded city selector, keyboard search suggestions and responsive listing pages.
+- Added daily discovery and personal contribution counts. The owner dashboard shows publication, review and reply metrics, filters and editor shortcuts.
+- Added city, star-rating and status charts to the admin dashboard and an explicit staff account switch.
+- Replaced shared passwords and tracked environment templates with [generated local configuration](../README.md). The API requires independent signing keys and explicit storage credentials.
+- For an existing installation, preserve database volumes, rotate exposed credentials and update service settings together. Demo passwords are only applied when creating new accounts. A new environment file cannot change existing hashes.
+
 ## Phase 0: Monorepo Scaffolding
 
 Status: **Complete**
@@ -69,7 +78,7 @@ Status: **Complete**
       10-category/61-node category tree, 12 features, 4 demo users (one per role, plus a second customer), 6
       demo businesses with real coordinates, 6 demo reviews with photos. Idempotent (safe to re-run via
       `upsert`).
-- [x] `@buisnez/api`: `PrismaModule`/`PrismaService`, global `AllExceptionsFilter` (HTTP + Prisma error
+- [x] `@biznes/api`: `PrismaModule`/`PrismaService`, global `AllExceptionsFilter` (HTTP + Prisma error
       mapping), `ZodValidationPipe`, `ResponseTransformInterceptor` (`{ success, data, meta }` /
       `{ success: false, error }`), `helmet` + strict CORS with credentials.
 - [x] Auth module: register, login, refresh (rotation + Redis-backed refresh store with reuse detection),
@@ -77,7 +86,7 @@ Status: **Complete**
       `@CurrentUser`, `@Roles`, `@Public`.
 - [x] Redis-backed `@nestjs/throttler` rate limiting, global default plus strict per-route overrides on
       `register`/`login`/`forgot-password` (5/min) and `refresh` (20/min).
-- [x] Auth Zod schemas in `@buisnez/shared` (`registerRequestSchema`, `loginRequestSchema`,
+- [x] Auth Zod schemas in `@biznes/shared` (`registerRequestSchema`, `loginRequestSchema`,
       `authResponseSchema`, etc.), imported by the API; not yet consumed by the web app (Phase 6).
 - [x] Tests: `AuthService` unit tests (9, mocked Prisma/Redis/argon2), e2e/integration tests against the
       real dockerized Postgres/Redis (register/login/refresh rotation+reuse/logout, RolesGuard 401/403/200,
@@ -99,7 +108,7 @@ Status: **Complete**
 - **`packages/database` `main`/`types` fixed**: Phase 0 set them to `dist/index.js`/`dist/index.d.ts`, but
   `tsconfig.json`'s `rootDir: "."` (needed so `prisma/seed.ts` typechecks alongside `src/`) actually emits to
   `dist/src/index.js`. Nothing imported the package yet in Phase 0, so the mismatch was latent; fixed to
-  `dist/src/index.js`/`dist/src/index.d.ts` now that `@buisnez/api` depends on it.
+  `dist/src/index.js`/`dist/src/index.d.ts` now that `@biznes/api` depends on it.
 - **`apps/api` typecheck split into two tsconfigs**: `tsconfig.json` (used by `nest build`) stays scoped to
   `src/**/*.ts` so `dist/main.js` lands at the expected top-level path; a new `tsconfig.typecheck.json`
   additionally includes `test/**/*.ts` for the `pnpm typecheck` script only. Not mentioned in
@@ -109,7 +118,7 @@ Status: **Complete**
   literal `0001_postgis_and_indexes` named in the original prompt.
 - **Docker Compose host ports remapped**: this machine already runs native Postgres (`5432`) and Redis
   (`6379`) services for other projects. `docker-compose.yml` now maps the `postgres`/`redis` services to host
-  ports `5544`/`6390` instead. `.env.example` (root and `apps/api`) updated to match. Anyone running this repo
+  ports `5544`/`6390` instead. Local setup defaults updated to match. Anyone running this repo
   on a machine without that conflict can safely remap back to the standard ports.
 - **No real mail provider**: `MailService` (`apps/api/src/integrations/mail`) logs the verification/reset
   link instead of sending an email — there's no SMTP credential configured in this phase. Email
@@ -178,7 +187,7 @@ Status: **Complete**
 
 Status: **Complete** (built in the same pass as Phase 4 — see that section)
 
-- [x] Tailwind theme via `@buisnez/config/tailwind/preset.ts`: brand tokens (deep emerald primary scale,
+- [x] Tailwind theme via `@biznes/config/tailwind/preset.ts`: brand tokens (deep emerald primary scale,
       warm saffron accent, type scale, spacing, radius) as CSS variables in `src/styles/globals.css`.
       `tailwindcss-animate` plugin. shadcn/ui primitives copied into `apps/web/src/components/ui`: Button,
       Card, Badge, Input, Label, Separator, Skeleton, Checkbox, Select, Sheet.
@@ -187,7 +196,7 @@ Status: **Complete** (built in the same pass as Phase 4 — see that section)
       bottom tab bar), root layout wiring `NextIntlClientProvider` + `QueryProvider`. Logical CSS
       (`ms`/`me`/`start`/`end`) throughout.
 - [x] Typed API client (`src/lib/api`): one `apiRequest()` unwrapping the `{success,data,meta}` envelope,
-      parsing every response through `@buisnez/shared` Zod schemas, typed `ApiError`, and an
+      parsing every response through `@biznes/shared` Zod schemas, typed `ApiError`, and an
       auth-token-attach/silent-refresh-on-401 seam (`setAuthTokenGetter`/`setUnauthorizedHandler`) — unused
       until Phase 6's real auth UI. Endpoint functions for every Phase 2 read plus Phase 4's new `/features`.
 - [x] `QueryProvider` (`@tanstack/react-query`) + Zustand `useUIStore` (mobile filter sheet) and
@@ -196,7 +205,7 @@ Status: **Complete** (built in the same pass as Phase 4 — see that section)
 - [x] `next-intl` wired with `src/i18n/messages/en.json` — every UI string externalized.
 - [x] Core presentational components: `BusinessCard`, `RatingStars`, `PriceLevel`, `OpenNowBadge`,
       `FeatureList`, `Breadcrumb`. `formatPKR`, `formatPhonePK`, `toTelHref`, `isOpenNow` added to
-      `@buisnez/shared/src/utils` (didn't exist before — were empty stub files).
+      `@biznes/shared/src/utils` (didn't exist before — were empty stub files).
 - [x] SEO plumbing: `buildMetadata()` helper, JSON-LD builders (`localBusinessJsonLd`, `breadcrumbListJsonLd`,
       `itemListJsonLd`, `reviewsJsonLd`), `<JsonLd>` render component.
 
@@ -304,7 +313,7 @@ Status: **Complete and browser-verified**
       `SameSite=Lax` cookies; `register`/`login` return `{ user }` only, `refresh` returns
       `{ refreshed: true }` — no token ever appears in a JSON body. `JwtAuthGuard` checks the `access_token`
       cookie first, falling back to `Authorization: Bearer` only (reserved for a future mobile app). New
-      `CsrfGuard` (global, runs before `JwtAuthGuard`) requires `X-Requested-With: buisnez-web` on every
+      `CsrfGuard` (global, runs before `JwtAuthGuard`) requires `X-Requested-With: biznes-web` on every
       non-`GET`/`HEAD`/`OPTIONS` request. See [`10-auth-roles.md`](10-auth-roles.md).
 - [x] Migration `phase5_accounts_and_contributions`: `User.bio` (new), `User.passwordHash` now nullable
       (OAuth-only accounts), new `OAuthAccount` model, `Review.subRatings` (`Json?`), new
@@ -327,7 +336,7 @@ Status: **Complete and browser-verified**
       pipeline against real MinIO with EXIF/size assertions, profile update) plus a rewritten
       `auth.e2e-spec.ts` (cookie assertions, Bearer-fallback, CSRF). **39 → 46 total e2e tests, all green**;
       9 unit tests still green.
-- [x] `pnpm lint && pnpm typecheck` clean across `@buisnez/api`, `@buisnez/web`, and `@buisnez/shared`.
+- [x] `pnpm lint && pnpm typecheck` clean across `@biznes/api`, `@biznes/web`, and `@biznes/shared`.
 
 ### Verification pass (2026-09-24)
 
@@ -359,7 +368,7 @@ acceptance list below.
       refresh token directly against `POST /auth/refresh` and confirmed it's rejected with `401` (Redis
       reuse-detection).
 - [x] **CSRF, browser-verified**: a `POST /favorites/toggle` from the page's own origin without
-      `X-Requested-With: buisnez-web` is rejected `403`; the identical request with the header reaches the
+      `X-Requested-With: biznes-web` is rejected `403`; the identical request with the header reaches the
       handler (`404` for a nonexistent business id, proving the guard let it through).
 - [x] **Contribution flows, browser-verified**: unverified user sees the "verify your email" message and no
       review-submit button on a business page; a verified user wrote a review with a photo attachment (real
@@ -439,9 +448,9 @@ between** — the two are not isolated from each other on this stack.
   `05-backend.md`'s existing note about this gotcha should be read as covering `@CurrentUser()` too, not just
   `@Param`/`@Query`.
 - **MinIO port conflict recurs a second time**: port `9000` is taken by another project's MinIO on this
-  machine (same root cause as the Phase 4 note), so `docker-compose.yml` now remaps Buisnez's MinIO to
+  machine (same root cause as the Phase 4 note), so `docker-compose.yml` now remaps Biznes's MinIO to
   `9102`/`9103` (was already going to conflict with the default even after the Phase 4 flag, since that phase
-  never actually started MinIO). `S3_ENDPOINT`/`S3_PUBLIC_URL_BASE` in `.env.example` point at `9102`.
+  never actually started MinIO). `S3_ENDPOINT`/`S3_PUBLIC_URL_BASE` in the API environment point at `9102`.
   `StorageService` also best-effort auto-creates the bucket + a public-read policy on boot, since a fresh
   MinIO volume starts with neither and Phase 5 was the first phase to actually need object storage.
 - **`GET /businesses/:businessId/review/mine` added** beyond the phase brief's literal endpoint list — needed
@@ -456,7 +465,7 @@ between** — the two are not isolated from each other on this stack.
   the redirect chain and a resulting authenticated session with `hasPassword: false`.
 - **`AuthUser` gained `bio`, `avatarUrl`, and `hasPassword`** (previously just `id`/`email`/`name`/`role`/
   `emailVerifiedAt`) — needed for the profile page and to show OAuth-only users a "set a password" hint.
-- **`authResponseSchema` in `@buisnez/shared` was already stale before this phase** (declared `accessToken:
+- **`authResponseSchema` in `@biznes/shared` was already stale before this phase** (declared `accessToken:
 z.string()` but nothing had ever consumed the type) — corrected to match the new `{ user }`-only shape as
   part of the transport fix; added `refreshResponseSchema` alongside it.
 
@@ -791,7 +800,7 @@ real a11y bugs — all found and fixed via actual test runs against a live stack
      Phase 9 tests (`admin-edit-forms.spec.ts`'s role-select and area-management cases) hit the exact same
      wall for the same reason. **Not chased further**; flagged for whoever upgrades this environment's OS/
      Playwright version next (see Phase 4's original pin note).
-   - **Result, verified**: full backend suite (`pnpm --filter @buisnez/api test && test:e2e`) — **34 unit +
+   - **Result, verified**: full backend suite (`pnpm --filter @biznes/api test && test:e2e`) — **34 unit +
      107 e2e, all green, ~10s, auto-reset, run repeatedly back-to-back with zero manual cleanup.** Full
      Playwright suite improved from (pre-fix) effectively non-functional to **22–27/34 passing** depending on
      run (variance is the throttle interaction below, not flakiness in the isolation fix itself); the
@@ -941,10 +950,10 @@ real a11y bugs — all found and fixed via actual test runs against a live stack
 ### Verification
 
 - `pnpm lint && pnpm typecheck && pnpm build` — clean across all 5 workspace packages.
-- Backend: `pnpm --filter @buisnez/api test` — **34/34 unit**; `pnpm --filter @buisnez/api test:e2e` —
+- Backend: `pnpm --filter @biznes/api test` — **34/34 unit**; `pnpm --filter @biznes/api test:e2e` —
   **107/107 e2e** (99 pre-existing + 8 new in `admin-taxonomy.e2e-spec.ts`), auto-resetting via
   `globalSetup`, ~10s, run repeatedly back-to-back with zero manual cleanup.
-- Frontend: `pnpm --filter @buisnez/web test` — improved from effectively non-functional (shared-DB
+- Frontend: `pnpm --filter @biznes/web test` — improved from effectively non-functional (shared-DB
   contamination made most runs unreliable) to a clean, understood state: every genuine app bug found during
   this phase's own verification was fixed (see above); the remaining red tests in a full back-to-back run
   are the pre-existing, root-caused Chromium/Radix-Select environment limitation (3 tests, one pre-existing
@@ -981,11 +990,11 @@ task-by-task status.
 ### What's done this phase (code/docs, no external accounts needed)
 
 - [x] `apps/api/Dockerfile` — multi-stage production build for Railway (pnpm workspace-aware, builds
-      `@buisnez/database`/`@buisnez/shared` then `@buisnez/api`). **Actually built and run, not just
+      `@biznes/database`/`@biznes/shared` then `@biznes/api`). **Actually built and run, not just
       written**: `docker build` + `docker run` against the real local Postgres/Redis/MinIO stack, confirmed
       `GET /health` returns `200` with all three dependencies `up`. Two real bugs found and fixed via this
       test, not just typecheck: (1) `prisma generate --schema packages/database/prisma/schema.prisma` was
-      run from `@buisnez/api`'s cwd, wrong relative path — fixed to run scoped to `@buisnez/database`
+      run from `@biznes/api`'s cwd, wrong relative path — fixed to run scoped to `@biznes/database`
       instead; (2) the runtime stage's original plan (fresh `pnpm install --prod`) would have silently
       wiped Prisma's generated client, since it lives inside pnpm's `node_modules/.pnpm` virtual store, not
       as a plain package — fixed by carrying the whole build-stage `/app` into the runtime image instead of
@@ -996,7 +1005,7 @@ task-by-task status.
       `RAILWAY_TOKEN` repo secret set once a Railway project exists). Vercel deploys `apps/web`
       automatically once the project is connected there (root directory `apps/web`) — no GitHub Action
       needed for that half.
-- [x] `scripts/import-businesses.ts` + `pnpm --filter @buisnez/database run db:import-businesses` — CSV
+- [x] `scripts/import-businesses.ts` + `pnpm --filter @biznes/database run db:import-businesses` — CSV
       importer for real launch-city listings (upsert by name+city, `PENDING`/unverified so admin moderation
       still gates publish, geocodes via direct lat/lng columns since no Maps key exists yet to geocode
       addresses). Typechecks clean; not yet run against real data (none exists yet).
@@ -1046,13 +1055,13 @@ wiring), then Maps key decision, then real business data, then staging regressio
 launch. Update this section (don't create a new one) as each item resolves, following the same
 done/deviation-log pattern as every prior phase.
 
-## Phase 11: Design Overhaul (Yelp-pattern layout, Buisnez brand)
+## Phase 11: Design Overhaul (Yelp-pattern layout, Biznes brand)
 
 **Status: built and verified.** Presentation-only redesign per [`17-design-overhaul.md`](17-design-overhaul.md)
 (new doc this phase, drafted from the user's task message per the missing-numbered-doc convention — see
 [`14-build-roadmap.md`](14-build-roadmap.md)). Rebuilds design tokens, global chrome, the homepage, search
 results, and the business profile to feel like a modern, photo-forward discovery product — Yelp's layout
-_patterns_, Buisnez's own emerald/saffron identity. Built on branch `feat/design-overhaul`.
+_patterns_, Biznes's own emerald/saffron identity. Built on branch `feat/design-overhaul`.
 
 ### What shipped
 
@@ -1314,7 +1323,7 @@ Expected non-200s: `/verify-email?token=x` (400 from the API) and an unknown URL
 - **Shared helpers** (`packages/shared/src/utils`): `normalizePhoneForWhatsApp`, `isValidPhonePK`,
   `toStoredPhonePK`, `getWhatsAppTarget` (`whatsapp` → `phone` → `null`), `buildWhatsAppHref`; plus
   `whatsappNumberSchema` (accepts PK input formats, stores `+92XXXXXXXXXX`). `packages/shared` now has a Jest
-  setup (`pnpm --filter @buisnez/shared test`, 19 tests) and a `tsconfig.build.json` that excludes specs.
+  setup (`pnpm --filter @biznes/shared test`, 19 tests) and a `tsconfig.build.json` that excludes specs.
 - **Owner editing**: `UpdateBusinessInfoRequest.whatsapp` is now `whatsappNumberSchema.nullable().optional()`
   (validated, normalised, clearable with `null`); the owner form sends `null` when emptied. Guarded by the
   existing `BusinessOwnerGuard`.
@@ -1335,7 +1344,7 @@ and the owner/admin inputs already existed (initial migration `20260918095100_in
 
 - Demo states on the local dev DB: `karachi-biryani-house` (whatsapp `+923001234567`), `lahore-fort-cafe`
   (phone only), `model-town-grocers` (neither). Rendered HTML and `apps/web/e2e/whatsapp-contact.spec.ts`
-  confirm: button → `https://wa.me/923001234567?text=Hi%2C%20I%20found%20you%20on%20Buisnez…`; phone-only falls
+  confirm: button → `https://wa.me/923001234567?text=Hi%2C%20I%20found%20you%20on%20Biznes…`; phone-only falls
   back to the phone digits; neither → no button. Owner set (`0300 1234567` → `+923001234567`) and clear
   persist (DB-checked). Non-owner rejection is covered by the new `PATCH info (whatsapp)` row in the API
   authorization table. Screenshots: `docs/screenshots/whatsapp-*.png`.

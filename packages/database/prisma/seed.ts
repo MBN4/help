@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { hash } from '@node-rs/argon2';
 import {
   BusinessStatus,
@@ -384,28 +385,43 @@ interface SeededUsers {
 }
 
 async function seedUsers(): Promise<SeededUsers> {
-  const passwordHash = await hash('Password123!');
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  const ownerPassword = process.env.SEED_OWNER_PASSWORD;
+  const customerPassword = process.env.SEED_CUSTOMER_PASSWORD;
+  if (
+    !adminPassword ||
+    !ownerPassword ||
+    !customerPassword ||
+    [adminPassword, ownerPassword, customerPassword].some(
+      (value) => value.length < 16,
+    ) ||
+    new Set([adminPassword, ownerPassword, customerPassword]).size !== 3
+  ) {
+    throw new Error(
+      'Set three distinct seed passwords of at least 16 characters in packages/database/.env.',
+    );
+  }
 
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@buisnez.pk' },
+    where: { email: 'admin@biznes.pk' },
     update: {},
     create: {
-      email: 'admin@buisnez.pk',
-      name: 'Buisnez Admin',
-      passwordHash,
+      email: 'admin@biznes.pk',
+      name: 'Biznes Admin',
+      passwordHash: await hash(adminPassword),
       role: Role.ADMIN,
       emailVerifiedAt: new Date(),
     },
   });
 
   const owner = await prisma.user.upsert({
-    where: { email: 'owner@buisnez.pk' },
+    where: { email: 'owner@biznes.pk' },
     update: {},
     create: {
-      email: 'owner@buisnez.pk',
+      email: 'owner@biznes.pk',
       name: 'Bilal Ahmed',
       phone: '+923001234567',
-      passwordHash,
+      passwordHash: await hash(ownerPassword),
       role: Role.BUSINESS_OWNER,
       emailVerifiedAt: new Date(),
     },
@@ -413,27 +429,27 @@ async function seedUsers(): Promise<SeededUsers> {
 
   const customerSeeds = [
     {
-      email: 'customer@buisnez.pk',
+      email: 'customer@biznes.pk',
       name: 'Ayesha Raza',
       phone: '+923011234567',
     },
     {
-      email: 'customer2@buisnez.pk',
+      email: 'customer2@biznes.pk',
       name: 'Hamza Sheikh',
       phone: '+923021234567',
     },
     {
-      email: 'customer3@buisnez.pk',
+      email: 'customer3@biznes.pk',
       name: 'Fatima Malik',
       phone: '+923031234567',
     },
     {
-      email: 'customer4@buisnez.pk',
+      email: 'customer4@biznes.pk',
       name: 'Usman Tariq',
       phone: '+923041234567',
     },
     {
-      email: 'customer5@buisnez.pk',
+      email: 'customer5@biznes.pk',
       name: 'Sana Iqbal',
       phone: '+923051234567',
     },
@@ -448,7 +464,11 @@ async function seedUsers(): Promise<SeededUsers> {
         email: seed.email,
         name: seed.name,
         phone: seed.phone,
-        passwordHash,
+        passwordHash: await hash(
+          seed.email === 'customer@biznes.pk'
+            ? customerPassword
+            : randomBytes(32).toString('hex'),
+        ),
         role: Role.CUSTOMER,
         emailVerifiedAt: new Date(),
       },
@@ -806,11 +826,12 @@ async function seedReviewsAndPhotos(
 }
 
 async function main(): Promise<void> {
+  if (process.env.NODE_ENV === 'production')
+    throw new Error('Demo data cannot be seeded in production.');
+  const { owner, customers } = await seedUsers();
   const categoryByName = await seedCategories();
   const featureByName = await seedFeatures();
   const { cityByName, areaByKey } = await seedGeography();
-  const { admin, owner, customers } = await seedUsers();
-  void admin;
 
   const businesses = await seedBusinesses({
     categoryByName,

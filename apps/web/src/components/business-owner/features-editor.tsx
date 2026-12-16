@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import type { BusinessManageProfile } from '@buisnez/shared';
+import type { BusinessManageProfile } from '@biznes/shared';
 import { ApiError, updateBusinessFeatures } from '@/lib/api';
 import { useFeatures } from '@/lib/hooks/use-features';
 import { Checkbox } from '@/components/ui/checkbox';

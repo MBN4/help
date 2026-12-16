@@ -1,4 +1,4 @@
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 
 export interface AccessTokenPayload {
   sub: string;

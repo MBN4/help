@@ -5,11 +5,11 @@ import type {
   PaginationQuery,
   ToggleFavoriteRequest,
   ToggleFavoriteResponse,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   paginationQuerySchema,
   toggleFavoriteRequestSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { FavoritesService } from './favorites.service';

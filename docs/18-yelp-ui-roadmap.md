@@ -1,5 +1,9 @@
 # 18 — Yelp-style UI roadmap (phase-by-phase)
 
+## Scope of this document
+
+This is a historical implementation brief. Use the [current setup guide](../README.md), [frontend reference](07-frontend.md) and [release history](PROGRESS.md) for the shipped Biznes experience. Tests read environment settings at runtime. Never include live credentials in prompts or screenshots.
+
 Goal: make every public page of the web app look and behave like Yelp, one **phase per branch**, merged into
 `main` after each phase. This file is the single source of truth for "what is done / what is next" so a new
 chat can pick up without any other context. Update the status table when a phase lands.
@@ -103,8 +107,8 @@ Related: `17-design-overhaul.md` (earlier design tokens/decisions), `PROGRESS.md
 - `docker compose up -d` (Postgres 5544, Redis 6390, MinIO 9102/9103 — remapped ports). Containers stop on
   reboot.
 - API: `cd apps/api && pnpm dev` (port 4000, health: `/api/v1/health`). Web: `cd apps/web && pnpm dev` (3000).
-- Seed logins, all with password `Password123!`: `admin@buisnez.pk`, `owner@buisnez.pk`,
-  `customer@buisnez.pk` (Ayesha Raza, id `40568f11-67c4-4e97-9208-a294fa8fee03`; ids can change on reseed).
+- Demo accounts use [individual local credentials](../README.md#local-sign-in): `admin@biznes.pk`, `owner@biznes.pk`,
+  `customer@biznes.pk` (Ayesha Raza, id `40568f11-67c4-4e97-9208-a294fa8fee03`; ids can change on reseed).
   Demo business slug: `peshawar-heritage-restaurant`; demo city slug: `lahore`; category `food-dining`.
 - Changing `packages/config/tailwind/preset.ts` needs `rm -rf apps/web/.next` and a dev-server restart,
   otherwise new utilities are silently missing.
@@ -169,8 +173,8 @@ hidden on phones). Routes: `/`, `/lahore`, `/lahore/food-dining`, `/business/<sl
 - **Auth pages** (`components/auth/auth-card.tsx`, used by login/register/forgot/reset/verify): split layout like
   Yelp — form on the left (top-aligned, `h1` title, optional back link), decorative brand panel on the right
   (`AuthShowcase`, hidden below `lg`: headline + a sample review card with `RatingBadge`). Login/register put the
-  Google/Facebook buttons **above** the form with an `OrDivider` ("or"); titles are now "Log in to Buisnez" /
-  "Sign up for Buisnez". Strings under `auth.*` in `en.json` (`or`, `showcase*`).
+  Google/Facebook buttons **above** the form with an `OrDivider` ("or"); titles are now "Log in to Biznes" /
+  "Sign up for Biznes". Strings under `auth.*` in `en.json` (`or`, `showcase*`).
 - **Reviewer profile** (`/reviewers/[userId]`): two columns — sticky sidebar (large avatar or initial, name,
   member since, verified badge, bio, stats list with icons) and bordered review cards.
 - **Account**: "My reviews" uses the same bordered review cards. Profile, photos, favourites and businesses were

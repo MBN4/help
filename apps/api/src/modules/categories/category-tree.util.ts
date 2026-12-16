@@ -1,4 +1,4 @@
-import type { CategoryNode } from '@buisnez/shared';
+import type { CategoryNode } from '@biznes/shared';
 
 export interface CategoryRow {
   id: string;

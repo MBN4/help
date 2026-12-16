@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Map as MapIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { BusinessSummary } from '@buisnez/shared';
+import type { BusinessSummary } from '@biznes/shared';
 import { Button } from '@/components/ui/button';
 import { businessUrl } from '@/lib/seo/json-ld';
 import { useMapViewportStore } from '@/lib/stores/map-viewport-store';

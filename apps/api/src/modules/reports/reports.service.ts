@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
-import type { CreateReportRequest } from '@buisnez/shared';
+import type { CreateReportRequest } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { REDIS_CLIENT } from '../../integrations/redis/redis.constants';

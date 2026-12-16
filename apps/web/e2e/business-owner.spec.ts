@@ -1,3 +1,4 @@
+import { requiredSetting } from './local-config';
 import * as fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -10,11 +11,9 @@ import {
 
 const API_BASE = process.env.E2E_API_URL ?? 'http://localhost:4000/api/v1';
 const API_LOG_PATH = process.env.E2E_API_LOG_PATH ?? '/tmp/api-server.log';
-const DB_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://buisnez:buisnez@localhost:5544/buisnez';
-const ADMIN_EMAIL = 'admin@buisnez.pk';
-const ADMIN_PASSWORD = 'Password123!';
+const DB_URL = requiredSetting('DATABASE_URL');
+const ADMIN_EMAIL = 'admin@biznes.pk';
+const ADMIN_PASSWORD = requiredSetting('SEED_ADMIN_PASSWORD');
 
 /**
  * This suite seeds/cleans its OWN test business (via direct SQL against the dev Postgres instance,
@@ -123,7 +122,7 @@ async function fetchMyClaim(
     async ({ base, businessId: id }) => {
       const res = await fetch(`${base}/claims/mine?businessId=${id}`, {
         credentials: 'include',
-        headers: { 'x-requested-with': 'buisnez-web' },
+        headers: { 'x-requested-with': 'biznes-web' },
       });
       const text = await res.text();
       let body: { data?: { data: unknown }; error?: unknown };
@@ -159,11 +158,11 @@ test.describe('Phase 6: business owner experience', () => {
   });
 
   const ownerEmail = uniqueEmail('owner');
-  const ownerPassword = 'CorrectHorse123!';
+  const ownerPassword = randomUUID();
   const reviewerEmail = uniqueEmail('reviewer');
-  const reviewerPassword = 'CorrectHorse123!';
+  const reviewerPassword = randomUUID();
   const otherEmail = uniqueEmail('other');
-  const otherPassword = 'CorrectHorse123!';
+  const otherPassword = randomUUID();
 
   let claimId: string;
 
@@ -200,14 +199,14 @@ test.describe('Phase 6: business owner experience', () => {
     // independently-authenticated admin session (not the owner's browser cookies).
     const adminContext = await playwrightRequest.newContext();
     const loginRes = await adminContext.post(`${API_BASE}/auth/login`, {
-      headers: { 'x-requested-with': 'buisnez-web' },
+      headers: { 'x-requested-with': 'biznes-web' },
       data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
     expect(loginRes.ok()).toBe(true);
 
     const approveRes = await adminContext.patch(
       `${API_BASE}/claims/${claimId}/approve`,
-      { headers: { 'x-requested-with': 'buisnez-web' } },
+      { headers: { 'x-requested-with': 'biznes-web' } },
     );
     expect(approveRes.ok()).toBe(true);
     await adminContext.dispose();
@@ -401,7 +400,7 @@ test.describe('Phase 6: business owner experience', () => {
       async ({ base, id }) => {
         const res = await fetch(`${base}/businesses/${id}/manage`, {
           credentials: 'include',
-          headers: { 'x-requested-with': 'buisnez-web' },
+          headers: { 'x-requested-with': 'biznes-web' },
         });
         return res.status;
       },

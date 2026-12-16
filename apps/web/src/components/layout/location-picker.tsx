@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { MapPin } from 'lucide-react';
-import type { CitySummary } from '@buisnez/shared';
+import type { CitySummary } from '@biznes/shared';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
 import {

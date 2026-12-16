@@ -2,7 +2,7 @@
  * One-off CSV importer for real launch-city business listings (Phase 10, task 3).
  *
  * Usage:
- *   pnpm --filter @buisnez/database exec tsx ../../scripts/import-businesses.ts path/to/lahore-businesses.csv
+ *   pnpm --filter @biznes/database exec tsx ../../scripts/import-businesses.ts path/to/lahore-businesses.csv
  *
  * Expected CSV columns (header row required):
  *   name, categorySlug, cityName, areaName, addressLine, lat, lng, phone, whatsapp, website,

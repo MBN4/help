@@ -3,7 +3,7 @@ import type {
   BusinessReview,
   CreateReviewRequest,
   SubRatings,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { DiscoveryService } from '../discovery/discovery.service';

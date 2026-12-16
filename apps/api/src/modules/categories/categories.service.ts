@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { CategoryDetail, CategoryNode } from '@buisnez/shared';
+import type { CategoryDetail, CategoryNode } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import {

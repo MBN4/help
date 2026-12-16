@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import type {
   CreateAreaRequest,
   CreateCategoryRequest,
@@ -11,7 +11,7 @@ import type {
   UpdateCityRequest,
   UpdateFeatureRequest,
   UpdateProvinceRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   createAreaRequestSchema,
   createCategoryRequestSchema,
@@ -23,7 +23,7 @@ import {
   updateCityRequestSchema,
   updateFeatureRequestSchema,
   updateProvinceRequestSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { Roles } from '../../common/decorators/roles.decorator';

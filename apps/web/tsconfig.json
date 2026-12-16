@@ -1,5 +1,5 @@
 {
-  "extends": "@buisnez/config/tsconfig/base.json",
+  "extends": "@biznes/config/tsconfig/base.json",
   "compilerOptions": {
     "plugins": [{ "name": "next" }],
     "jsx": "preserve",

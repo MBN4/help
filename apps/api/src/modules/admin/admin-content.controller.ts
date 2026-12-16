@@ -1,15 +1,15 @@
 import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import type {
   ContentModerationStatusQuery,
   ModerationRemoveRequest,
   ModerationRestoreRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   contentModerationStatusQuerySchema,
   moderationRemoveRequestSchema,
   moderationRestoreRequestSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { Roles } from '../../common/decorators/roles.decorator';

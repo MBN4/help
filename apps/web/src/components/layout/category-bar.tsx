@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import type { CategoryNode } from '@buisnez/shared';
+import type { CategoryNode } from '@biznes/shared';
 import { Link } from '@/i18n/navigation';
 
 export interface CategoryBarProps {
@@ -12,7 +12,7 @@ export interface CategoryBarProps {
 const INLINE_COUNT = 6;
 
 const panelClass =
-  'invisible absolute start-0 top-full z-50 -mt-0.5 min-w-56 overflow-hidden rounded-b-lg rounded-t-none border border-t-2 border-border border-t-brand-500 bg-white py-1.5 opacity-0 shadow-lg transition-[opacity,visibility] duration-[var(--motion-duration-dropdown)] ease-out group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100';
+  'invisible absolute start-0 top-full z-50 -mt-0.5 min-w-56 overflow-hidden rounded-b-lg rounded-t-none border border-t-2 border-border border-t-brand-500 bg-white py-1.5 opacity-0 shadow-lg transition-[opacity,visibility] duration-150 ease-out group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100';
 const panelLinkClass =
   'block px-4 py-2 text-sm text-ink/80 transition-colors hover:bg-brand-100 hover:text-ink focus-visible:bg-brand-100 focus-visible:outline-none';
 const triggerClass =

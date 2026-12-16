@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 
 export const ROLES_KEY = 'roles';
 

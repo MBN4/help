@@ -11,7 +11,7 @@ import type {
   UpdateBusinessServiceRequest,
   UploadedPhoto,
   ConfirmPhotoRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { GeoService } from '../geo/geo.service';
@@ -33,28 +33,49 @@ export class BusinessOwnerService {
   ) {}
 
   async listMine(userId: string): Promise<BusinessOwnerSummary[]> {
-    const businesses = await this.prisma.business.findMany({
-      where: { ownerId: userId },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    return Promise.all(
-      businesses.map(async (business) => {
-        const aggregates = await getBusinessAggregates(
-          this.prisma,
-          business.id,
-        );
-        return {
-          id: business.id,
-          slug: business.slug,
-          name: business.name,
-          status: business.status,
-          averageRating: aggregates.averageRating,
-          reviewCount: aggregates.reviewCount,
-          createdAt: business.createdAt.toISOString(),
-        };
+    const where = { ownerId: userId, deletedAt: null };
+    const [businesses, ratings] = await Promise.all([
+      this.prisma.business.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          status: true,
+          createdAt: true,
+          city: { select: { name: true } },
+          category: { select: { name: true } },
+          photos: {
+            where: { status: 'APPROVED' },
+            orderBy: { createdAt: 'asc' },
+            take: 1,
+            select: { thumbUrl: true, url: true },
+          },
+        },
       }),
-    );
+      this.prisma.review.groupBy({
+        by: ['businessId'],
+        where: { business: where, status: 'PUBLISHED' },
+        _avg: { rating: true },
+        _count: { _all: true, ownerReply: true },
+      }),
+    ]);
+    const byId = new Map(ratings.map((r) => [r.businessId, r]));
+    return businesses.map(({ photos, city, category, ...business }) => {
+      const summary = byId.get(business.id);
+      const reviewCount = summary?._count._all ?? 0;
+      return {
+        ...business,
+        city: city.name,
+        category: category.name,
+        thumbnailUrl: photos[0]?.thumbUrl ?? photos[0]?.url ?? null,
+        unanswered: reviewCount - (summary?._count.ownerReply ?? 0),
+        averageRating: summary?._avg.rating ?? null,
+        reviewCount,
+        createdAt: business.createdAt.toISOString(),
+      };
+    });
   }
 
   async getManageProfile(businessId: string): Promise<BusinessManageProfile> {

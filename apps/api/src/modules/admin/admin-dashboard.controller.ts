@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
-import { Role } from '@buisnez/database';
-import type { AdminDashboard } from '@buisnez/shared';
+import { Role } from '@biznes/database';
+import type { AdminDashboard } from '@biznes/shared';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AdminDashboardService } from './admin-dashboard.service';
 

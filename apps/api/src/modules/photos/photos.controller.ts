@@ -6,11 +6,11 @@ import type {
   PresignPhotoRequest,
   PresignPhotoResponse,
   UploadedPhoto,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   confirmPhotoRequestSchema,
   presignPhotoRequestSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { VerifiedEmailGuard } from '../../common/guards/verified-email.guard';

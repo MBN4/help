@@ -7,7 +7,7 @@ import type {
   PublicUserProfile,
   SubRatings,
   UpdateProfileRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { serializeUser } from '../auth/auth.service';

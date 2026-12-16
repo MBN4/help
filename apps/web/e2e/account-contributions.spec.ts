@@ -80,7 +80,7 @@ test.describe.configure({ mode: 'serial' });
 
 test.describe('Phase 5 verification: auth transport', () => {
   const email = uniqueEmail('transport');
-  const password = 'CorrectHorse123!';
+  const password = randomUUID();
 
   test('register -> verify -> login -> cookie jar, storage, hard refresh, silent refresh, rotation/reuse-detection, CSRF', async ({
     page,
@@ -160,7 +160,7 @@ test.describe('Phase 5 verification: auth transport', () => {
     const reuseResponse = await page.request.post(`${API_BASE}/auth/refresh`, {
       headers: {
         cookie: `refresh_token=${oldRefreshValue}`,
-        'x-requested-with': 'buisnez-web',
+        'x-requested-with': 'biznes-web',
       },
     });
     expect(reuseResponse.status()).toBe(401);
@@ -185,7 +185,7 @@ test.describe('Phase 5 verification: auth transport', () => {
         credentials: 'include',
         headers: {
           'content-type': 'application/json',
-          'x-requested-with': 'buisnez-web',
+          'x-requested-with': 'biznes-web',
         },
         body: JSON.stringify({
           businessId: '00000000-0000-0000-0000-000000000000',
@@ -200,7 +200,7 @@ test.describe('Phase 5 verification: auth transport', () => {
 
 test.describe('Phase 5 verification: contribution flows', () => {
   const email = uniqueEmail('contrib');
-  const password = 'CorrectHorse123!';
+  const password = randomUUID();
   const unverifiedEmail = uniqueEmail('unverified');
 
   test('unverified user is blocked from writing a review', async ({ page }) => {

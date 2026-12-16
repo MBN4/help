@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
+import { listingImage } from '@/lib/utils/listing-image';
 import { useTranslations } from 'next-intl';
 import { MapPin, ShieldCheck } from 'lucide-react';
-import type { BusinessSummary } from '@buisnez/shared';
+import type { BusinessSummary } from '@biznes/shared';
 import { Link } from '@/i18n/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -36,7 +37,7 @@ export function BusinessCard({
         <div className="relative aspect-video w-full overflow-hidden bg-muted">
           {business.thumbnailUrl ? (
             <Image
-              src={business.thumbnailUrl}
+              src={listingImage(business.thumbnailUrl)}
               alt={business.name}
               fill
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 100vw"
@@ -58,7 +59,7 @@ export function BusinessCard({
       <CardContent className="flex flex-col gap-1.5 p-3">
         <div className="flex items-start justify-between gap-2">
           <Link href={`/business/${business.slug}`} className="min-w-0">
-            <h3 className="truncate font-display text-base font-bold leading-tight hover:underline">
+            <h3 className="line-clamp-2 font-display text-base font-bold leading-tight hover:underline">
               {business.name}
             </h3>
           </Link>
@@ -74,7 +75,7 @@ export function BusinessCard({
           {business.category.name} · {business.area?.name ?? business.city.name}
         </p>
 
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
           <RatingBadge rating={business.averageRating} />
           {business.averageRating !== null && (
             <span className="font-medium text-ink">

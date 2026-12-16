@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import type {
   BusinessHoursUpdate,
   BusinessManageProfile,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { ApiError, updateBusinessHours } from '@/lib/api';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';

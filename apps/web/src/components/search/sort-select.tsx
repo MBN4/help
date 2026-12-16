@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import type { BusinessSort } from '@buisnez/shared';
+import type { BusinessSort } from '@biznes/shared';
 import { useRouter } from '@/i18n/navigation';
 import { withUpdatedParams } from '@/lib/utils/search-params';
 import {

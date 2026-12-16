@@ -1,5 +1,5 @@
 {
-  "name": "buisnez",
+  "name": "biznes",
   "private": true,
   "packageManager": "pnpm@9.15.0",
   "engines": {
@@ -12,7 +12,7 @@
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "test:e2e:reset": "bash scripts/reset-test-env.sh",
-    "test:e2e:all": "pnpm --filter @buisnez/api test:e2e && pnpm --filter @buisnez/web test",
+    "test:e2e:all": "pnpm --filter @biznes/api test:e2e && pnpm --filter @biznes/web test",
     "prepare": "husky"
   },
   "devDependencies": {

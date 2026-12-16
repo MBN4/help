@@ -1,5 +1,7 @@
 # Tech Stack
 
+Use Node 22 for local development, pnpm 9.15.0 and the workspace lockfile. The packages use the `@biznes` scope. The dashboard uses SVG and CSS for charts, and Leaflet renders OpenStreetMap tiles. The [setup script](../scripts/setup-local.mjs) uses built-in Node cryptography to generate local secrets.
+
 The full set of technology choices across the monorepo, and why. Version numbers are ranges as pinned in
 each package's `package.json`; see [`PROGRESS.md`](PROGRESS.md) "Verified Versions" for exact resolved
 versions at the time each phase shipped.
@@ -22,14 +24,14 @@ versions at the time each phase shipped.
   `PROGRESS.md` Phase 1 deviations).
 - **`@nestjs/config@4.0.4`, `@nestjs/jwt@11.0.2`** — pinned below their CJS-incompatible v12 majors (see
   `PROGRESS.md` Phase 1 deviations).
-- **Zod** for all request/response validation, schemas shared via `@buisnez/shared`.
+- **Zod** for all request/response validation, schemas shared via `@biznes/shared`.
 - **Docker Compose**: `postgis/postgis:16-3.4`, `redis:7-alpine`, `minio/minio:latest` (S3-compatible object
   storage stand-in for Cloudflare R2 in production).
 
 ## Frontend (`apps/web`) — from Phase 3
 
 - **Next.js 15 App Router, React 19** — server components by default; public/SEO pages stay server-rendered.
-- **Tailwind CSS 3** via the shared `@buisnez/config/tailwind` preset, extended with Buisnez brand tokens
+- **Tailwind CSS 3** via the shared `@biznes/config/tailwind` preset, extended with Biznes brand tokens
   (color, type scale, spacing, radius) — see [`07-frontend.md`](07-frontend.md).
 - **shadcn/ui** — copied-in, editable primitives under `apps/web/src/components/ui` (not an npm-installed
   component library), built on Radix UI primitives + `class-variance-authority` + `tailwind-merge` + `clsx`.
@@ -43,12 +45,12 @@ versions at the time each phase shipped.
   components fetch directly; TanStack Query is for client components only.
 - **Zustand** — client-only UI/ephemeral state (search filters draft, map viewport, UI toggles). Never stores
   server data — that's TanStack Query's job (see [`07-frontend.md`](07-frontend.md)).
-- **Zod** (via `@buisnez/shared`) — the API client parses every response through the same schemas the API
+- **Zod** (via `@biznes/shared`) — the API client parses every response through the same schemas the API
   validates against.
 
 ## Shared packages
 
-- **`@buisnez/shared`** — Zod schemas, inferred types, enums, constants, and utilities used by both `apps/api`
+- **`@biznes/shared`** — Zod schemas, inferred types, enums, constants, and utilities used by both `apps/api`
   and `apps/web`. Never redefine a shape independently in either app.
-- **`@buisnez/database`** — Prisma client + schema + migrations + seed, consumed only by `apps/api`.
-- **`@buisnez/config`** — shared ESLint, Prettier, `tsconfig`, and Tailwind preset.
+- **`@biznes/database`** — Prisma client + schema + migrations + seed, consumed only by `apps/api`.
+- **`@biznes/config`** — shared ESLint, Prettier, `tsconfig`, and Tailwind preset.

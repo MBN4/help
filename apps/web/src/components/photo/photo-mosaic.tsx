@@ -1,6 +1,7 @@
 import Image from 'next/image';
+import { listingImage } from '@/lib/utils/listing-image';
 import { getTranslations } from 'next-intl/server';
-import type { BusinessPhoto } from '@buisnez/shared';
+import type { BusinessPhoto } from '@biznes/shared';
 import { cn } from '@/lib/utils/cn';
 
 /**
@@ -34,7 +35,7 @@ export async function PhotoMosaic({
   return (
     <div
       className={cn(
-        'grid h-60 gap-1.5 overflow-hidden rounded-xl sm:h-80',
+        'grid h-60 gap-1.5 overflow-hidden rounded-3xl sm:h-96',
         layout,
       )}
     >
@@ -52,7 +53,7 @@ export async function PhotoMosaic({
             )}
           >
             <Image
-              src={photo.url}
+              src={listingImage(photo.url)}
               alt={photo.caption ?? businessName}
               fill
               priority={index === 0}

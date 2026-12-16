@@ -1,5 +1,5 @@
 {
-  "name": "@buisnez/web",
+  "name": "@biznes/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,7 +11,7 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@buisnez/shared": "workspace:*",
+    "@biznes/shared": "workspace:*",
     "@radix-ui/react-checkbox": "^1.1.4",
     "@radix-ui/react-dialog": "^1.1.6",
     "@radix-ui/react-label": "^2.1.2",
@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
-    "@buisnez/config": "workspace:*",
+    "@biznes/config": "workspace:*",
     "@playwright/test": "1.48.0",
     "@types/google.maps": "^3.58.1",
     "@types/leaflet": "^1.9.22",

@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import type { BusinessFeatureRef } from '@buisnez/shared';
+import type { BusinessFeatureRef } from '@biznes/shared';
 import { Public } from '../../common/decorators/public.decorator';
 import { FeaturesService } from './features.service';
 

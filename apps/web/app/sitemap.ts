@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
-import type { CategoryNode } from '@buisnez/shared';
-import { MAX_PER_PAGE } from '@buisnez/shared';
+import type { CategoryNode } from '@biznes/shared';
+import { MAX_PER_PAGE } from '@biznes/shared';
 import { getCategoryTree, getCities, searchBusinesses } from '@/lib/api';
 import { SITE_URL } from '@/lib/seo/metadata';
 

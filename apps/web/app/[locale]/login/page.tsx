@@ -3,9 +3,9 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { loginRequestSchema } from '@buisnez/shared';
+import { loginRequestSchema } from '@biznes/shared';
 import { login as loginRequest } from '@/lib/api';
-import { useInvalidateSession } from '@/lib/hooks/use-session';
+import { useInvalidateSession, useSession } from '@/lib/hooks/use-session';
 import { authErrorKey } from '@/lib/utils/api-error-message';
 import { Link, useRouter } from '@/i18n/navigation';
 import { AuthCard } from '@/components/auth/auth-card';
@@ -29,6 +29,8 @@ function LoginForm(): React.ReactElement {
   const searchParams = useSearchParams();
   const invalidateSession = useInvalidateSession();
   const returnTo = searchParams.get('returnTo');
+  const adminLogin = returnTo === '/admin' || returnTo?.startsWith('/admin/');
+  const { user } = useSession();
 
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -47,7 +49,18 @@ function LoginForm(): React.ReactElement {
 
     setPending(true);
     try {
-      await loginRequest(parsed.data);
+      const { data } = await loginRequest(parsed.data);
+      if (adminLogin && returnTo) {
+        if (data.user.role === 'ADMIN' || data.user.role === 'MODERATOR') {
+          // Start the new session without any cached data from the previous account.
+          window.location.replace(returnTo);
+          return;
+        }
+        await invalidateSession();
+        setError(t('adminDenied'));
+        setPending(false);
+        return;
+      }
       await invalidateSession();
       router.push(returnTo && returnTo.startsWith('/') ? returnTo : '/');
     } catch (err) {
@@ -58,11 +71,23 @@ function LoginForm(): React.ReactElement {
 
   return (
     <AuthCard
-      title={t('loginTitle')}
-      subtitle={returnTo ? t('returnToNotice') : t('loginSubtitle')}
+      title={adminLogin ? t('adminTitle') : t('loginTitle')}
+      subtitle={
+        adminLogin
+          ? user
+            ? t('adminSwitch', { email: user.email })
+            : t('adminPrompt')
+          : returnTo
+            ? t('returnToNotice')
+            : t('loginSubtitle')
+      }
     >
-      <OAuthButtons />
-      <OrDivider />
+      {!adminLogin && (
+        <>
+          <OAuthButtons />
+          <OrDivider />
+        </>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
@@ -93,21 +118,34 @@ function LoginForm(): React.ReactElement {
             </Link>
           </div>
         </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
           {t('loginCta')}
         </Button>
       </form>
 
-      <p className="text-center text-sm text-muted-foreground">
-        {t('noAccount')}{' '}
+      {adminLogin ? (
         <Link
-          href="/register"
-          className="font-medium text-brand-700 hover:underline"
+          className="block text-center text-sm font-semibold text-brand-700 hover:underline"
+          href={user ? '/account' : '/'}
         >
-          {t('signupLink')}
+          {user ? t('backAccount') : t('backHome')}
         </Link>
-      </p>
+      ) : (
+        <p className="text-center text-sm text-muted-foreground">
+          {t('noAccount')}{' '}
+          <Link
+            href="/register"
+            className="font-medium text-brand-700 hover:underline"
+          >
+            {t('signupLink')}
+          </Link>
+        </p>
+      )}
     </AuthCard>
   );
 }

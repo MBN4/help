@@ -1,7 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { Role } from '@buisnez/database';
-import type { ModerationLogQuery } from '@buisnez/shared';
-import { moderationLogQuerySchema } from '@buisnez/shared';
+import { Role } from '@biznes/database';
+import type { ModerationLogQuery } from '@biznes/shared';
+import { moderationLogQuerySchema } from '@biznes/shared';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { PrismaService } from '../../prisma/prisma.service';

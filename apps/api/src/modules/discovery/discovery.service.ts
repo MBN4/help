@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { HomeDiscovery, RecentActivityItem } from '@buisnez/shared';
+import type { HomeDiscovery, RecentActivityItem } from '@biznes/shared';
 import type { Redis } from 'ioredis';
 import { PrismaService } from '../../prisma/prisma.service';
 import { REDIS_CLIENT } from '../../integrations/redis/redis.constants';

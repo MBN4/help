@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import type { BusinessHoursEntry } from '@buisnez/shared';
+import type { BusinessHoursEntry } from '@biznes/shared';
 
 export interface HoursTableProps {
   hours: BusinessHoursEntry[];

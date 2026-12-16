@@ -1,3 +1,4 @@
+import { requiredSetting } from './local-config';
 import { test, expect } from '@playwright/test';
 
 /**
@@ -13,8 +14,9 @@ test.skip(
   'Requires a real Google Maps API key — see docs/PROGRESS.md Phase 9 deferred-item notes',
 );
 
-const OWNER_EMAIL = process.env.E2E_OWNER_EMAIL ?? 'owner@buisnez.pk';
-const OWNER_PASSWORD = process.env.E2E_OWNER_PASSWORD ?? 'Password123!';
+const OWNER_EMAIL = process.env.E2E_OWNER_EMAIL ?? 'owner@biznes.pk';
+const OWNER_PASSWORD =
+  process.env.E2E_OWNER_PASSWORD ?? requiredSetting('SEED_OWNER_PASSWORD');
 const OWNER_BUSINESS_ID = process.env.E2E_OWNER_BUSINESS_ID ?? '';
 
 test('the search page map toggle renders a real Google Map with markers', async ({

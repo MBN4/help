@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import type { CategoryNode } from '@buisnez/shared';
+import type { CategoryNode } from '@biznes/shared';
 import {
   ApiError,
   getAreas,

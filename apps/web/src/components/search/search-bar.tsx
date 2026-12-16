@@ -7,6 +7,8 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import { useCategoryTree } from '@/lib/hooks/use-categories';
 import { useCities } from '@/lib/hooks/use-cities';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
+import { useQuery } from '@tanstack/react-query';
+import { searchBusinesses } from '@/lib/api';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
@@ -47,10 +49,35 @@ export function SearchBar({
   // desktop, so it starts on the city in the URL; the hero keeps its own category + city selects.
   const [firstSegment] = pathname.split('/').filter(Boolean);
   const urlCity = cities?.find((c) => c.slug === firstSegment)?.slug;
-  const city = selectedCity || (isHeader ? urlCity : undefined);
+  const city = (selectedCity ?? (isHeader ? urlCity : undefined)) || undefined;
+
+  const listId = React.useId();
+  const [showSuggestions, setShowSuggestions] = React.useState(false);
+  const [highlight, setHighlight] = React.useState(-1);
+  const [term, setTerm] = React.useState('');
+  React.useEffect(() => {
+    if (!showSuggestions) return;
+    const id = setTimeout(() => setTerm(q.trim()), 300);
+    return () => clearTimeout(id);
+  }, [q, showSuggestions]);
+  const ready = showSuggestions && term.length >= 3 && term === q.trim();
+  const matches = useQuery({
+    queryKey: ['business-suggestions', term, city, category],
+    enabled: ready,
+    queryFn: () => searchBusinesses({ q: term, city, category, perPage: 4 }),
+    staleTime: 60000,
+    retry: false,
+  });
+  const suggestions = ready ? (matches.data?.data ?? []) : [];
+  function visit(slug: string) {
+    setShowSuggestions(false);
+    setHighlight(-1);
+    router.push(`/business/${slug}`);
+  }
 
   function handleSubmit(event: React.FormEvent): void {
     event.preventDefault();
+    setShowSuggestions(false);
     const params = new URLSearchParams();
     if (q.trim()) params.set('q', q.trim());
     if (category) params.set('category', category);
@@ -78,7 +105,47 @@ export function SearchBar({
         />
         <Input
           value={q}
-          onChange={(event) => setQ(event.target.value)}
+          autoComplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={suggestions.length > 0}
+          aria-controls={suggestions.length ? listId : undefined}
+          aria-activedescendant={
+            suggestions[highlight] ? `${listId}-${highlight}` : undefined
+          }
+          onFocus={() => setShowSuggestions(true)}
+          onBlur={() => {
+            setShowSuggestions(false);
+            setHighlight(-1);
+          }}
+          onChange={(event) => {
+            setQ(event.target.value);
+            setHighlight(-1);
+            setShowSuggestions(true);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setShowSuggestions(false);
+              setHighlight(-1);
+              return;
+            }
+            if (!suggestions.length) return;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              setHighlight(
+                event.key === 'ArrowDown'
+                  ? (highlight + 1) % suggestions.length
+                  : highlight <= 0
+                    ? suggestions.length - 1
+                    : highlight - 1,
+              );
+            }
+            const selected = suggestions[highlight];
+            if (event.key === 'Enter' && selected) {
+              event.preventDefault();
+              visit(selected.slug);
+            }
+          }}
           placeholder={t('common.searchPlaceholder')}
           aria-label={t('common.searchPlaceholder')}
           className={cn(
@@ -86,6 +153,33 @@ export function SearchBar({
             isHeader ? 'h-9 ps-10' : 'h-11 ps-9',
           )}
         />
+        {suggestions.length > 0 && (
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label="Matching businesses"
+            className="search-suggestions"
+          >
+            {suggestions.map((business, i) => (
+              <li
+                key={business.id}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={highlight === i}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => visit(business.slug)}
+              >
+                <MapPin size={18} className="shrink-0 text-primary" />
+                <div className="min-w-0">
+                  <div className="truncate font-semibold">{business.name}</div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {business.category.name} · {business.city.name}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {!isHeader && (
@@ -109,7 +203,10 @@ export function SearchBar({
         </Select>
       )}
 
-      <Select value={city} onValueChange={setCity}>
+      <Select
+        value={city ?? 'all'}
+        onValueChange={(value) => setCity(value === 'all' ? '' : value)}
+      >
         <SelectTrigger
           className={cn(
             'border-none bg-transparent shadow-none focus:ring-0',
@@ -129,7 +226,8 @@ export function SearchBar({
               : undefined) ?? t('search.allCities')}
           </SelectValue>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="[--menu-min:14rem]">
+          <SelectItem value="all">{t('search.allCities')}</SelectItem>
           {cities?.map((c) => (
             <SelectItem key={c.id} value={c.slug}>
               {c.name}

@@ -24,7 +24,7 @@ import type {
   UpdateBusinessInfoRequest,
   UpdateBusinessServiceRequest,
   UploadedPhoto,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   businessFeaturesUpdateSchema,
   businessHoursUpdateSchema,
@@ -33,8 +33,8 @@ import {
   createBusinessServiceRequestSchema,
   updateBusinessInfoRequestSchema,
   updateBusinessServiceRequestSchema,
-} from '@buisnez/shared';
-import type { EditSuggestion } from '@buisnez/shared';
+} from '@biznes/shared';
+import type { EditSuggestion } from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { BusinessOwnerGuard } from '../../common/guards/business-owner.guard';

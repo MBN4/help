@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import type { BusinessReview } from '@buisnez/shared';
+import type { BusinessReview } from '@biznes/shared';
 import { getMyHelpfulVotes, toggleHelpful } from '@/lib/api';
 import { useSession } from '@/lib/hooks/use-session';
 import { ReviewCard } from './review-card';

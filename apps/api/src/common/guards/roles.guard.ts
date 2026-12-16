@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import type { Request } from 'express';
 import { AppException } from '../exceptions/app.exception';
 import { ROLES_KEY } from '../decorators/roles.decorator';

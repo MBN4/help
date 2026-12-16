@@ -6,8 +6,8 @@ import type {
   ListAreasQuery,
   ListCitiesQuery,
   ProvinceSummary,
-} from '@buisnez/shared';
-import { listAreasQuerySchema, listCitiesQuerySchema } from '@buisnez/shared';
+} from '@biznes/shared';
+import { listAreasQuerySchema, listCitiesQuerySchema } from '@biznes/shared';
 import { Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { LocationsService } from './locations.service';

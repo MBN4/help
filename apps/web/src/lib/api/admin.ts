@@ -33,13 +33,13 @@ import {
   type UpdateFeatureRequest,
   type UpdateProvinceRequest,
   claimSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { apiRequest } from './client';
 
 // Admin list/detail responses come from Prisma `include`s with a lot of nested shape variance (business,
 // user, review, photo joins). Rather than hand-writing a full Zod schema per response (the strict pattern
 // used for the public API), these use a permissive passthrough schema — the request-body side (what's
-// actually being validated server-side for correctness) has full Zod schemas from `@buisnez/shared`. See
+// actually being validated server-side for correctness) has full Zod schemas from `@biznes/shared`. See
 // PROGRESS.md's Phase 7 deviation log.
 const anyRecord = z.record(z.string(), z.unknown());
 const anyArray = z.array(anyRecord);

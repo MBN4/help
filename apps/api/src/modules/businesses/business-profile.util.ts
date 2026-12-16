@@ -1,4 +1,4 @@
-import type { DayOfWeek, RatingBreakdown } from '@buisnez/shared';
+import type { DayOfWeek, RatingBreakdown } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { getKarachiNow } from '../search/karachi-time.util';
 

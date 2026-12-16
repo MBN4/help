@@ -1,9 +1,12 @@
-# Frontend Architecture
+# Frontend architecture
 
-Covers `apps/web`: App Router structure, the design system, data layers, i18n, the public discovery pages, and
-(as of Phase 5) auth + the account/contributions UI. Reflects what actually shipped across Phase 3
-(foundations), Phase 4 (public discovery), and Phase 5 (accounts & contributions) — see
-[`PROGRESS.md`](PROGRESS.md) for the full deviation log.
+## Current interface
+
+The homepage rotates local WebP scenes of Lahore, Karachi and Islamabad. The search form stays in place. Users can pause, change slides or follow a city link. Reduced motion disables autoplay. The city selector uses a bounded, scrollable Radix menu. The search field supports arrow keys, Enter and Escape.
+
+Signed-in users see the same [daily pick component](../apps/web/src/components/home/daily-pick.tsx) on the homepage and account page. Account cards link directly to saved places, reviews and photos. The [admin dashboard](12-admin-panel.md) and owner overview share animated metric cards. Profile editing remains available below recommendations.
+
+Generated images in `public/demo` illustrate seeded listings. The image helper only replaces recognised demo URLs. Uploaded photos keep their own URLs. Earlier design sections below describe the sequence of changes.
 
 ## Folder map
 
@@ -73,7 +76,7 @@ labels, and metadata strings.
 
 ## Design system
 
-- Tailwind theme extension lives in `@buisnez/config/tailwind/preset.ts` (shared) — brand color scale
+- Tailwind theme extension lives in `@biznes/config/tailwind/preset.ts` (shared) — brand color scale
   (`--primary-50..900`, a deep emerald), a warm saffron `--accent`, type scale, spacing, and radius tokens,
   consumed by `apps/web/tailwind.config.ts`. CSS variables defined in `src/styles/globals.css`.
 - **shadcn/ui** primitives live in `apps/web/src/components/ui` and are copied-in code (not a dependency).
@@ -83,7 +86,7 @@ labels, and metadata strings.
 ### Design overhaul (Phase 11)
 
 Presentation-only rebuild per [`17-design-overhaul.md`](17-design-overhaul.md) — layout _patterns_ from
-Yelp, Buisnez's own emerald/saffron identity. Full rationale, deviations, and real bugs found/fixed are in
+Yelp, Biznes's own emerald/saffron identity. Full rationale, deviations, and real bugs found/fixed are in
 `PROGRESS.md`'s Phase 11 entry; this section covers what the design system itself now looks like.
 
 - **Tokens**: `emerald-900/700/500/100`, `saffron-500/600`, `star-gold`, `ink`, `canvas`, `surface`, and
@@ -117,7 +120,7 @@ Yelp, Buisnez's own emerald/saffron identity. Full rationale, deviations, and re
 ### Yelp-style UI pass (Phase 12) — supersedes parts of the section above
 
 A second presentation-only pass moved the look closer to Yelp's _structure and behaviour_ while keeping
-Buisnez's own name, wordmark, copy and icons (no Yelp red, logo, fonts or wording). It was built in seven
+Biznes's own name, wordmark, copy and icons (no Yelp red, logo, fonts or wording). It was built in seven
 steps, one branch each (`feat/yelp-ui-1-tokens` … `feat/yelp-ui-7-verify`), merged one at a time. Where this
 section and the Phase 11 section disagree, this one is current.
 
@@ -177,7 +180,7 @@ apps/web/.next` if it errors) after editing `packages/config/tailwind/preset.ts`
 Wraps `fetch` against `NEXT_PUBLIC_API_URL`. One shared `apiRequest()` unwraps the backend's
 `{ success, data, meta }` / `{ success: false, error }` envelope, throws a typed `ApiError`
 (`code`/`message`/`status`) on failure, and parses `data` through the matching Zod schema from
-`@buisnez/shared` — a shape drift between API and client fails fast. `searchBusinesses()` takes
+`@biznes/shared` — a shape drift between API and client fails fast. `searchBusinesses()` takes
 `Partial<BusinessSearchQuery>` directly (the same Zod-inferred type the API validates against) rather than a
 redefined param type.
 
@@ -186,7 +189,7 @@ Endpoint functions: `getProvinces`, `getCities`, `getCity`, `getAreas`, `getCate
 `getHomeDiscovery`, `getFeatures`, plus Phase 5's `auth.ts` and `contributions.ts` (below).
 
 **Auth (Phase 5, final)**: every request sets `credentials: 'include'` (httpOnly cookies — see
-[`10-auth-roles.md`](10-auth-roles.md)) and an `X-Requested-With: buisnez-web` header (required by the API's
+[`10-auth-roles.md`](10-auth-roles.md)) and an `X-Requested-With: biznes-web` header (required by the API's
 `CsrfGuard` on every mutation). On a `401`, `apiRequest()` calls `POST /auth/refresh` once (concurrent 401s
 share a single in-flight refresh via a module-level promise, so a burst of requests never fires N refreshes)
 and retries the original request; if the refresh itself fails, the error surfaces normally. A `429` is
@@ -205,7 +208,7 @@ draft was removed — there's no token for the web client to hold, by design.
   50,000-URL single-file limit. Revisit `generateSitemaps()`-backed multiple files once published business
   count approaches ~30,000 (Phase 9).
 - `app/robots.ts` — allows `/`, disallows `/api/`, points at `/sitemap.xml`.
-- `app/api/revalidate/route.ts` — `POST`, header or query param `secret` checked against `REVALIDATE_SECRET`;
+- `app/api/revalidate/route.ts` — `POST`, header `x-revalidate-secret` checked against `REVALIDATE_SECRET`;
   revalidates `/`, `/business/:slug`, `/:city`, `/:city/:category` as given in the body. **Has real callers**
   (Phase 9 correction — this was stale): `RevalidateService.revalidate()`
   (`apps/api/src/integrations/revalidate/revalidate.service.ts`) is called from every business-owner mutation
@@ -263,7 +266,7 @@ Pure, prop-driven, no data fetching: `BusinessCard`, `RatingStars`, `PriceLevel`
 server-computed `isOpenNow` boolean as a prop — see [`06-api-endpoints.md`](06-api-endpoints.md) and
 [`09-search-discovery.md`](09-search-discovery.md) for where that field comes from. `formatPKR`,
 `formatPhonePK`, `toTelHref`, and `isOpenNow` (display-only, e.g. for an hours table — never a badge's source
-of truth) live in `@buisnez/shared/src/utils`.
+of truth) live in `@biznes/shared/src/utils`.
 
 ### WhatsApp contact
 
@@ -271,7 +274,7 @@ of truth) live in `@buisnez/shared/src/utils`.
 styling as Call/Directions) between Call and Save. It is shown only when `getWhatsAppTarget({ whatsapp, phone })`
 returns a number — the dedicated `whatsapp` field, else `phone`, else the button is omitted. It opens
 `https://wa.me/<digits>?text=<message>` in a new tab; the message is the translatable `whatsapp.prefilledMessage`
-string. Shared helpers (`@buisnez/shared`): `normalizePhoneForWhatsApp` (`"0300 1234567"` and
+string. Shared helpers (`@biznes/shared`): `normalizePhoneForWhatsApp` (`"0300 1234567"` and
 `"+92 300 1234567"` → `923001234567`), `getWhatsAppTarget`, `buildWhatsAppHref`, `toStoredPhonePK`. The owner
 listing editor's WhatsApp input validates with `whatsappNumberSchema` and clears the number when emptied. The
 sidebar contact list link uses the same helpers. Not added to `BusinessCard`: summaries carry no phone.
@@ -350,8 +353,7 @@ sidebar contact list link uses the same helpers. Not added to `BusinessCard`: su
 
 - **`/account/businesses`** — owner dashboard (CSR, gated by the existing `account/layout.tsx`, no new auth
   gate needed). Fetches `GET /businesses/owned/mine`; empty state links to `/search` rather than redirecting
-  (owning zero businesses isn't an auth failure). Non-empty renders a card per business (name, status badge,
-  rating, review count) linking to `/account/businesses/[businessId]`.
+  (owning zero businesses isn't an auth failure). Owners can filter by publication or reply status, search by name, category or city, and open hours, photos or reviews directly. The average weights each listing by its published review count. The reply percentage counts published reviews with a reply.
 - **`/account/businesses/[businessId]`** — single-page listing editor (sections, not sub-routes): core info
   form (mirrors `account/page.tsx`'s pattern), hours editor (7 rows, past-midnight-aware per
   `09-search-discovery.md`'s existing `computeIsOpenNow` semantics — write side just collects the same shape),

@@ -1,13 +1,12 @@
+import { requiredSetting } from './local-config';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { test, expect, type Page } from '@playwright/test';
 
 const API_BASE = process.env.E2E_API_URL ?? 'http://localhost:4000/api/v1';
-const DB_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://buisnez:buisnez@localhost:5544/buisnez';
-const ADMIN_EMAIL = 'admin@buisnez.pk';
-const ADMIN_PASSWORD = 'Password123!';
+const DB_URL = requiredSetting('DATABASE_URL');
+const ADMIN_EMAIL = 'admin@biznes.pk';
+const ADMIN_PASSWORD = requiredSetting('SEED_ADMIN_PASSWORD');
 
 /**
  * Phase 9 hardening: Playwright coverage for the three admin panel features that were time-boxed out of
@@ -83,12 +82,10 @@ function uniqueEmail(label: string): string {
 }
 
 function createUser(email: string, name: string): void {
-  // Password hash for 'CorrectHorse123!' (argon2) — shared fixed value used only for e2e throwaway users,
-  // consistent with the "create your own fixture, never touch seed data" discipline elsewhere in this file.
   psql(
     `INSERT INTO "User" (id, email, name, "passwordHash", role, "emailVerifiedAt", "createdAt", "updatedAt")
      VALUES (gen_random_uuid(), '${email}', '${name}',
-       '$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHQ$MK8HL1+g3PxDwvPJVQZzHnZXlPT9EBs2NJpKQnCJnmY',
+       NULL,
        'CUSTOMER', now(), now(), now());`,
   );
 }
@@ -137,7 +134,7 @@ test.describe('Phase 9: admin edit forms', () => {
           async () => {
             const res = await page.request.get(
               `${API_BASE}/admin/businesses/${business.id}`,
-              { headers: { 'x-requested-with': 'buisnez-web' } },
+              { headers: { 'x-requested-with': 'biznes-web' } },
             );
             const body = (await res.json()) as { data: { name: string } };
             return body.data.name;

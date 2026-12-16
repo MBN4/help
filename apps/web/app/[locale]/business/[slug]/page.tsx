@@ -7,7 +7,7 @@ import {
   formatPhonePK,
   getWhatsAppTarget,
   toTelHref,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   ApiError,
   getBusiness,
@@ -75,7 +75,7 @@ export async function generateMetadata({
   const title = `${business.name} — ${business.category.name} in ${business.city.name}`;
   const description =
     business.description ??
-    `${business.name} is a ${business.category.name.toLowerCase()} in ${business.city.name}, Pakistan on Buisnez.`;
+    `${business.name} is a ${business.category.name.toLowerCase()} in ${business.city.name}, Pakistan on Biznes.`;
 
   return buildMetadata({
     title,
@@ -143,7 +143,7 @@ export default async function BusinessProfilePage({
       <JsonLd data={localBusinessJsonLd(business, photos[0]?.url)} />
       {reviews.length > 0 && <JsonLd data={reviewsJsonLd(business, reviews)} />}
 
-      <header className="space-y-2">
+      <header className="profile-heading space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-3xl font-bold sm:text-4xl">
             {business.name}
@@ -167,8 +167,11 @@ export default async function BusinessProfilePage({
             </span>
           )}
           <span className="text-sm text-muted-foreground">
-            ({business.aggregates.reviewCount}{' '}
-            {t('reviewsHeading').toLowerCase()})
+            (
+            {(await getTranslations('common'))('reviewsCount', {
+              count: business.aggregates.reviewCount,
+            })}
+            )
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

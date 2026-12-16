@@ -1,6 +1,10 @@
 # AI Build Prompts
 
-This is the canonical prompt library for building Buisnez phase by phase with an AI coding agent. Each phase
+## Scope of this document
+
+This is a historical implementation brief. Use the [current setup guide](../README.md), [frontend reference](07-frontend.md) and [release history](PROGRESS.md) for the shipped Biznes experience. Tests read environment settings at runtime. Never include live credentials in prompts or screenshots.
+
+This is the canonical prompt library for building Biznes phase by phase with an AI coding agent. Each phase
 section is written to be pasted (or referenced) as-is as the task prompt for that phase. Keep it in sync with
 reality: when a phase ships, update [`PROGRESS.md`](PROGRESS.md) and amend the doc(s) that phase touched if
 what actually shipped deviates from the prompt below.
@@ -17,10 +21,10 @@ Apply these on every phase, regardless of what the phase-specific prompt says:
    Persisted timestamps are UTC in the DB; presentation layer converts to `Asia/Karachi`.
 4. Treat verification, moderation, claims, reports, and anti-spam as trust boundaries: default-deny, admin
    approval required, log who approved what.
-5. Shared request/response contracts are Zod schemas in `@buisnez/shared`, imported by both `apps/api` and
+5. Shared request/response contracts are Zod schemas in `@biznes/shared`, imported by both `apps/api` and
    `apps/web` — never redefine the same shape twice.
-6. Every new migration must run clean against a fresh database (`pnpm --filter @buisnez/database db:migrate
-&& pnpm --filter @buisnez/database db:seed` from empty). Never hand-edit a migration that has already been
+6. Every new migration must run clean against a fresh database (`pnpm --filter @biznes/database db:migrate
+&& pnpm --filter @biznes/database db:seed` from empty). Never hand-edit a migration that has already been
    applied anywhere outside local dev.
 7. New non-trivial logic (auth, geo queries, moderation state machines) ships with tests in the same phase,
    not deferred.
@@ -46,21 +50,21 @@ the seed data must reflect.
 
 **Goal:** full Prisma schema in Postgres with PostGIS working, plus authentication.
 
-1. Full Prisma schema from `04-database.md` (in `@buisnez/database`); first migration.
+1. Full Prisma schema from `04-database.md` (in `@biznes/database`); first migration.
 2. Raw SQL migration `0001_postgis_and_indexes`: enable `postgis` + `pg_trgm`; add `Business.location` +
    `City.centroid` as `geography(Point,4326)`; GIST index on both; generated `searchVector` `tsvector` + GIN
    index on `Business`; trigram index on `Business.name` — exactly as specified in `04-database.md`.
 3. `seed.ts`: real Pakistan provinces + major cities (with centroids) + common areas; the full category tree
    and feature list from `01-product-overview.md`; a few demo businesses **with coordinates**; demo users
    (one per role); a few demo reviews/photos.
-4. In `@buisnez/api`: `PrismaModule`/`PrismaService`, global `AllExceptionsFilter`, `ZodValidationPipe`,
+4. In `@biznes/api`: `PrismaModule`/`PrismaService`, global `AllExceptionsFilter`, `ZodValidationPipe`,
    response transform interceptor, standard success/error shapes, `helmet` + strict CORS — all per
    `05-backend.md`.
 5. Auth module per `10-auth-roles.md`: register, login, refresh (rotation + server-side refresh store in
    Redis), logout, `GET /auth/me`, email verification, forgot/reset. `argon2` for hashing. `JwtAuthGuard`,
    `RolesGuard`, `@CurrentUser`, `@Roles`, `@Public`.
 6. Redis + `@nestjs/throttler` rate limiting on auth routes.
-7. All auth request/response Zod schemas in `@buisnez/shared`, used on both sides.
+7. All auth request/response Zod schemas in `@biznes/shared`, used on both sides.
 8. Tests: unit (auth service), integration (register/login/refresh), and a PostGIS `ST_DWithin` query test
    against seeded data.
 
@@ -96,7 +100,7 @@ schema/seed/auth — do not recreate them.
    `invalidateHomeCache()` hook for later write phases.
 7. Integration tests: search + each filter, profile, similar, and a geo radius query against seeded data.
 
-**Constraints:** all query params validated by one shared Zod schema in `@buisnez/shared`; standard
+**Constraints:** all query params validated by one shared Zod schema in `@biznes/shared`; standard
 success/error + pagination meta shapes from `05-backend.md`; raw SQL only inside `GeoService`/`SearchService`.
 
 **Acceptance:** `GET /businesses` returns correct filtered/sorted/paginated results including a working
@@ -112,11 +116,11 @@ endpoint shapes shipped in Phase 2). Shell + design system + data layer only —
 **Goal:** a runnable, responsive web shell with a design system, a typed API client wired to the Phase 2 API,
 and i18n seams — mobile-first.
 
-1. Tailwind theme via the `@buisnez/config` preset + shadcn/ui in `components/ui`. Brand tokens (color,
+1. Tailwind theme via the `@biznes/config` preset + shadcn/ui in `components/ui`. Brand tokens (color,
    type, spacing, radius); distinct, trustworthy, modern Pakistani-local feel; design at 360px first.
 2. Layout: Header (`LocationPicker` via `GET /locations/cities`), Footer, root layout with providers,
    MobileNav. Logical CSS (`start`/`end`, `ms`/`me`) for future RTL/Urdu.
-3. Typed API client in `src/lib/api` wrapping `fetch`, parsing through `@buisnez/shared` Zod schemas.
+3. Typed API client in `src/lib/api` wrapping `fetch`, parsing through `@biznes/shared` Zod schemas.
    Centralized base URL (`NEXT_PUBLIC_API_URL`), error handling, auth-token-attach/silent-refresh seam.
    Endpoint functions for every Phase 2 public read.
 4. TanStack Query provider for client data + Zustand stores (filters, map viewport, UI state). Server data
@@ -124,7 +128,7 @@ and i18n seams — mobile-first.
 5. next-intl wired, English catalog (`i18n/messages/en.json`) — no hardcoded copy in JSX.
 6. Core presentational components (pure, prop-driven): `BusinessCard`, `RatingStars`, `PriceLevel`,
    `OpenNowBadge`, `FeatureList`, `Breadcrumb`. Add `formatPKR`/`formatPhonePK`/`isOpenNow` to
-   `@buisnez/shared` (didn't exist before this phase).
+   `@biznes/shared` (didn't exist before this phase).
 7. SEO plumbing for Phase 4: `generateMetadata` helper, JSON-LD builders (`LocalBusiness`, `BreadcrumbList`,
    `ItemList`, `AggregateRating`), `sitemap.ts`, `robots.ts`.
 8. A single smoke-test home page that server-fetches `GET /discovery/home` and renders `BusinessCard`s in the
@@ -199,7 +203,7 @@ detection) — does not rebuild it, but **does** change its transport (below).
 the JSON response body for the caller to store — incompatible with "the web client must never hold a
 JS-readable token." Fixed first: both access and refresh tokens are now httpOnly cookies; `JwtAuthGuard`
 checks the cookie first and falls back to `Authorization: Bearer` only for a future mobile client; a new
-`CsrfGuard` requires `X-Requested-With: buisnez-web` on every mutation now that cookies ride along
+`CsrfGuard` requires `X-Requested-With: biznes-web` on every mutation now that cookies ride along
 automatically. See [`10-auth-roles.md`](10-auth-roles.md).
 
 **Goal:** users can register, sign in, and contribute (reviews with photos, favourites, helpful votes,
@@ -295,7 +299,7 @@ Read [`13-devops-deployment.md`](13-devops-deployment.md) and [`14-build-roadmap
 (both current), plus `PROGRESS.md`'s remaining deferred/known items. Ops phase, not feature work — **no new
 product features**. Full detail and real status: `docs/PROGRESS.md`'s Phase 10 entry.
 
-**Goal:** Buisnez live in Lahore — deployed, monitored, backed up, with real content, and the last
+**Goal:** Biznes live in Lahore — deployed, monitored, backed up, with real content, and the last
 unverified surface (Google Maps SDK) exercised for real, or formally escalated as a launch blocker if a key
 still can't be obtained.
 

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma } from '@buisnez/database';
-import type { GeoPoint } from '@buisnez/shared';
+import { Prisma } from '@biznes/database';
+import type { GeoPoint } from '@biznes/shared';
 import type { Redis } from 'ioredis';
 import { Env } from '../../config/env.schema';
 import { REDIS_CLIENT } from '../../integrations/redis/redis.constants';

@@ -6,11 +6,11 @@ import type {
   PaginationMeta,
   PaginationQuery,
   UpdateProfileRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   paginationQuerySchema,
   updateProfileRequestSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { UsersService } from './users.service';

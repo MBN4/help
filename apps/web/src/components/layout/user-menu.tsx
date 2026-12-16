@@ -46,12 +46,17 @@ export function UserMenu(): React.ReactElement {
 
   return (
     <div className="flex items-center gap-3 text-sm font-medium text-ink/80 group-data-[overlay=true]/hdr:text-white">
+      {(user?.role === 'ADMIN' || user?.role === 'MODERATOR') && (
+        <Link className="font-semibold hover:underline" href="/admin">
+          Admin
+        </Link>
+      )}
       <Link
         href="/account"
         className="flex items-center gap-1.5 hover:text-ink"
       >
         <User className="h-4 w-4" aria-hidden="true" />
-        {user?.name}
+        <span className="max-w-28 truncate">{user?.name}</span>
       </Link>
       <Button
         variant="ghost"

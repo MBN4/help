@@ -3,7 +3,7 @@ import {
   claimSchema,
   type Claim,
   type CreateClaimRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { apiRequest } from './client';
 
 export async function createClaim(body: CreateClaimRequest) {

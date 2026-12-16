@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { registerRequestSchema } from '@buisnez/shared';
+import { registerRequestSchema } from '@biznes/shared';
 import { register as registerRequest } from '@/lib/api';
 import { useInvalidateSession } from '@/lib/hooks/use-session';
 import { authErrorKey } from '@/lib/utils/api-error-message';

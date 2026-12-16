@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ModerationTargetType, Prisma } from '@buisnez/database';
+import { ModerationTargetType, Prisma } from '@biznes/database';
 import { PrismaService } from '../../prisma/prisma.service';
 
 /**

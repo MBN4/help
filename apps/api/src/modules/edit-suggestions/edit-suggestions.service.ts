@@ -3,7 +3,7 @@ import type {
   CreateEditSuggestionRequest,
   EditSuggestion,
   ResolveEditSuggestionRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import {

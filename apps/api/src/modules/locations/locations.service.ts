@@ -4,7 +4,7 @@ import type {
   CityDetail,
   CitySummary,
   ProvinceSummary,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { GeoService } from '../geo/geo.service';

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import type { BusinessProfile, BusinessReview } from '@buisnez/shared';
+import type { BusinessProfile, BusinessReview } from '@biznes/shared';
 import { getMyReview } from '@/lib/api';
 import { useSession } from '@/lib/hooks/use-session';
 import { Link, usePathname } from '@/i18n/navigation';

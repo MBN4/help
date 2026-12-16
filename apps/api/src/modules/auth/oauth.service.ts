@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AuthUser } from '@buisnez/shared';
+import { AuthUser } from '@biznes/shared';
 import { Env } from '../../config/env.schema';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../prisma/prisma.service';

@@ -30,10 +30,10 @@ export function HeaderShell({
     <header
       data-overlay={overlay}
       className={cn(
-        'group/hdr top-0 z-40 border-b transition-[background-color,box-shadow] duration-[var(--motion-duration)]',
+        'group/hdr top-0 z-40 border-b transition-[background-color,box-shadow] duration-200',
         isHome ? 'fixed inset-x-0' : 'sticky',
         overlay
-          ? 'border-transparent bg-gradient-to-b from-black/50 to-transparent text-white'
+          ? 'border-transparent bg-gradient-to-b from-black/75 to-transparent text-white'
           : 'border-border bg-white text-ink',
         scrolled && 'shadow-md',
       )}

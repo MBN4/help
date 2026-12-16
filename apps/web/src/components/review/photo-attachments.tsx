@@ -2,9 +2,10 @@
 
 import * as React from 'react';
 import Image from 'next/image';
+import { listingImage } from '@/lib/utils/listing-image';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { UploadedPhoto } from '@buisnez/shared';
+import type { UploadedPhoto } from '@biznes/shared';
 import { usePhotoUpload } from '@/lib/hooks/use-photo-upload';
 import { Button } from '@/components/ui/button';
 
@@ -52,7 +53,7 @@ export function PhotoAttachments({
             className="relative h-20 w-20 overflow-hidden rounded-md border border-border"
           >
             <Image
-              src={photo.thumbUrl ?? photo.url}
+              src={listingImage(photo.thumbUrl ?? photo.url)}
               alt=""
               fill
               sizes="80px"

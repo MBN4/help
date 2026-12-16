@@ -1,4 +1,4 @@
-import { homeDiscoverySchema, recentActivityItemSchema } from '@buisnez/shared';
+import { homeDiscoverySchema, recentActivityItemSchema } from '@biznes/shared';
 import { z } from 'zod';
 import { apiRequest } from './client';
 

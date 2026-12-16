@@ -32,8 +32,8 @@ export async function generateMetadata({
   const { locale, userId } = await params;
   const { data: profile } = await loadProfile(userId);
   return buildMetadata({
-    title: `${profile.name} — Buisnez`,
-    description: `${profile.name}'s reviews and contributions on Buisnez.`,
+    title: `${profile.name} — Biznes`,
+    description: `${profile.name}'s reviews and contributions on Biznes.`,
     path: `/reviewers/${userId}`,
     locale,
   });

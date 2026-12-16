@@ -7,11 +7,11 @@ import type {
   BusinessSummary,
   PaginationMeta,
   PaginationQuery,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   businessSearchQuerySchema,
   paginationQuerySchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { BusinessesService } from './businesses.service';

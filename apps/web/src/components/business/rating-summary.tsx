@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import type { BusinessAggregates } from '@buisnez/shared';
+import type { BusinessAggregates } from '@biznes/shared';
 import { RatingBadge } from './rating-badge';
 
 /** Reviews header: big average, star row, and one proportional bar per star level (5 → 1). */

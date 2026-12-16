@@ -1,1 +1,1 @@
-module.exports = require('@buisnez/config/prettier');
+module.exports = require('@biznes/config/prettier');

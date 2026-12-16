@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
+import { listingImage } from '@/lib/utils/listing-image';
 import { useTranslations } from 'next-intl';
 import { MapPin, ShieldCheck } from 'lucide-react';
-import type { BusinessSummary } from '@buisnez/shared';
+import type { BusinessSummary } from '@biznes/shared';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,11 +32,11 @@ export function BusinessListItem({
   const place = business.area?.name ?? business.city.name;
 
   return (
-    <article className="group relative flex gap-4 rounded-lg border border-border bg-card p-3 transition-shadow duration-[var(--motion-duration)] ease-out hover:shadow-md focus-within:shadow-md sm:p-4">
-      <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-md bg-muted sm:h-36 sm:w-44">
+    <article className="card-hover group relative flex gap-3 rounded-2xl border border-border bg-card p-3 transition-shadow duration-200 ease-out hover:shadow-md focus-within:shadow-md sm:p-4">
+      <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-xl bg-muted sm:h-36 sm:w-44">
         {business.thumbnailUrl ? (
           <Image
-            src={business.thumbnailUrl}
+            src={listingImage(business.thumbnailUrl)}
             alt=""
             fill
             sizes="(min-width: 640px) 176px, 112px"
@@ -50,7 +51,7 @@ export function BusinessListItem({
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="min-w-0 font-display text-base font-bold leading-tight sm:text-lg">
+          <h2 className="min-w-0 font-display text-base font-bold leading-tight sm:text-lg">
             <Link
               href={`/business/${business.slug}`}
               className="after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -60,7 +61,7 @@ export function BusinessListItem({
               )}
               {business.name}
             </Link>
-          </h3>
+          </h2>
           <div className="relative z-10 -mt-1 shrink-0">
             <FavoriteButton businessId={business.id} />
           </div>
@@ -97,7 +98,7 @@ export function BusinessListItem({
           <span
             className={cn(
               'font-semibold',
-              business.isOpenNow ? 'text-brand-700' : 'text-muted-foreground',
+              business.isOpenNow ? 'text-emerald-800' : 'text-muted-foreground',
             )}
           >
             {business.isOpenNow ? t('openNow') : t('closedNow')}

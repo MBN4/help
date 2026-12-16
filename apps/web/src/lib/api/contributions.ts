@@ -15,7 +15,7 @@ import {
   type CreateReportRequest,
   type CreateReviewRequest,
   type PresignPhotoRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { apiRequest } from './client';
 
 export async function createOrUpdateReview(

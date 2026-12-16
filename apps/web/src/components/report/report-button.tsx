@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Flag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReportReasonValue, ReportTargetTypeValue } from '@buisnez/shared';
+import type { ReportReasonValue, ReportTargetTypeValue } from '@biznes/shared';
 import { createReport } from '@/lib/api';
 
 // 'APPEAL' is a server-set-only reason (see docs/11-reviews-trust-safety.md) — never selectable here.

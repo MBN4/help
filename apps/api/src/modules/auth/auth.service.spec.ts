@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { hash, verify } from '@node-rs/argon2';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import { AppException } from '../../common/exceptions/app.exception';
 import { AuthService } from './auth.service';
 
@@ -8,6 +9,7 @@ jest.mock('@node-rs/argon2', () => ({
   verify: jest.fn(),
 }));
 
+const testPassword = randomUUID();
 const mockedHash = hash as jest.MockedFunction<typeof hash>;
 const mockedVerify = verify as jest.MockedFunction<typeof verify>;
 
@@ -128,12 +130,12 @@ describe('AuthService', () => {
         {
           name: 'Zainab Khan',
           email: 'zainab@example.com',
-          password: 'super-secret-1',
+          password: testPassword,
         },
         null,
       );
 
-      expect(mockedHash).toHaveBeenCalledWith('super-secret-1');
+      expect(mockedHash).toHaveBeenCalledWith(testPassword);
       expect(prisma.emailVerificationToken.create).toHaveBeenCalled();
       expect(mailService.sendEmailVerification).toHaveBeenCalledWith(
         created.email,
@@ -155,7 +157,7 @@ describe('AuthService', () => {
           {
             name: 'Zainab',
             email: 'zainab@example.com',
-            password: 'super-secret-1',
+            password: testPassword,
           },
           null,
         ),
@@ -175,12 +177,12 @@ describe('AuthService', () => {
 
       const result = await authService.login({
         email: user.email,
-        password: 'super-secret-1',
+        password: testPassword,
       });
 
       expect(mockedVerify).toHaveBeenCalledWith(
         user.passwordHash,
-        'super-secret-1',
+        testPassword,
       );
       expect(tokenService.issueTokenPair).toHaveBeenCalledWith(
         user.id,

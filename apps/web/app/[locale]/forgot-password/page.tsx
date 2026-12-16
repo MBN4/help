@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { forgotPasswordRequestSchema } from '@buisnez/shared';
+import { forgotPasswordRequestSchema } from '@biznes/shared';
 import { forgotPassword } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { AuthCard } from '@/components/auth/auth-card';

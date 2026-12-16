@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { categoryNodeSchema, categoryDetailSchema } from '@buisnez/shared';
+import { categoryNodeSchema, categoryDetailSchema } from '@biznes/shared';
 import { apiRequest } from './client';
 
 export async function getCategoryTree() {

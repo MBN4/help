@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import type { PriceTier } from '@buisnez/shared';
+import type { PriceTier } from '@biznes/shared';
 import { cn } from '@/lib/utils/cn';
 
 export interface PriceLevelProps {

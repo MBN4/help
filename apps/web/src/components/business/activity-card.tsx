@@ -2,9 +2,10 @@
 
 import * as React from 'react';
 import Image from 'next/image';
+import { listingImage } from '@/lib/utils/listing-image';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ThumbsUp, User as UserIcon } from 'lucide-react';
-import type { RecentActivityItem } from '@buisnez/shared';
+import type { RecentActivityItem } from '@biznes/shared';
 import { Link } from '@/i18n/navigation';
 import { RatingBadge } from './rating-badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -36,7 +37,7 @@ export function ActivityCard({
   const href = `/business/${activity.business.slug}`;
 
   return (
-    <article className="rounded border border-border bg-white p-4">
+    <article className="card-hover rounded-2xl border border-border bg-white p-4">
       <div className="flex items-center gap-3 border-b border-border pb-4">
         {activity.userAvatarUrl ? (
           <Image
@@ -72,14 +73,14 @@ export function ActivityCard({
         className="-mx-4 mt-4 block"
         aria-label={activity.business.name}
       >
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+        <div className="relative aspect-video w-full overflow-hidden bg-muted">
           {activity.business.thumbnailUrl ? (
             <Image
-              src={activity.business.thumbnailUrl}
+              src={listingImage(activity.business.thumbnailUrl)}
               alt={activity.business.name}
               fill
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="object-cover"
+              className="card-hover-image object-cover"
             />
           ) : (
             <div className="h-full w-full bg-brand-100" />
@@ -127,7 +128,7 @@ export function ActivityCardSkeleton(): React.ReactElement {
         <Skeleton className="h-10 w-10 rounded-full" />
         <Skeleton className="h-8 w-40" />
       </div>
-      <Skeleton className="-mx-4 mt-4 aspect-[4/3] w-[calc(100%+2rem)] rounded-none" />
+      <Skeleton className="-mx-4 mt-4 aspect-video w-[calc(100%+2rem)] rounded-none" />
       <Skeleton className="mt-4 h-5 w-2/3" />
       <Skeleton className="mt-2 h-5 w-32" />
     </div>

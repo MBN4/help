@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import type { BusinessReview } from '@buisnez/shared';
+import type { BusinessReview } from '@biznes/shared';
 import { ApiError, deleteReviewReply, replyToReview } from '@/lib/api';
 import { RatingBadge } from '@/components/business/rating-badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -59,8 +59,8 @@ function ReviewReplyRow({
   return (
     <Card>
       <CardContent className="space-y-2 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{review.userName}</span>
             <RatingBadge rating={review.rating} />
           </div>

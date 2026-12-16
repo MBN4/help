@@ -8,7 +8,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import type {
   CreateAdminBusinessRequest,
   ListAdminBusinessesQuery,
@@ -16,7 +16,7 @@ import type {
   UpdateBusinessFeaturedRequest,
   UpdateBusinessStatusRequest,
   UpdateBusinessVerifyRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   createAdminBusinessRequestSchema,
   listAdminBusinessesQuerySchema,
@@ -24,7 +24,7 @@ import {
   updateBusinessFeaturedRequestSchema,
   updateBusinessStatusRequestSchema,
   updateBusinessVerifyRequestSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { Roles } from '../../common/decorators/roles.decorator';

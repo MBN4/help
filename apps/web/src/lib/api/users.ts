@@ -1,4 +1,4 @@
-import { publicUserProfileSchema } from '@buisnez/shared';
+import { publicUserProfileSchema } from '@biznes/shared';
 import { apiRequest } from './client';
 
 export async function getPublicUserProfile(userId: string) {

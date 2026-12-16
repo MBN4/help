@@ -1,5 +1,9 @@
 # Backend
 
+## Runtime checks
+
+Startup validates the database and Redis URLs, storage credentials and distinct JWT keys. The API exposes `GET /api/v1/health` for dependency checks. Browser mutations send `X-Requested-With: biznes-web`. A missing or mismatched header fails the CSRF check. Demo mail links are restricted to development and test environments.
+
 NestJS API in `apps/api`, global prefix `/api/v1`. Extends the Phase 0 bootstrap in
 [`main.ts`](../apps/api/src/main.ts).
 
@@ -14,7 +18,7 @@ One Nest module per folder under `apps/api/src/modules` (already scaffolded): `a
 ## Prisma integration
 
 - `PrismaService` (`apps/api/src/prisma/prisma.service.ts`) extends `PrismaClient` (re-exported from
-  `@buisnez/database`), implements `OnModuleInit`/`OnModuleDestroy` to `$connect`/`$disconnect`.
+  `@biznes/database`), implements `OnModuleInit`/`OnModuleDestroy` to `$connect`/`$disconnect`.
 - `PrismaModule` (`apps/api/src/prisma/prisma.module.ts`) is `@Global()`, provides and exports
   `PrismaService`, imported once in `AppModule`.
 - All `Unsupported` columns (`location`, `centroid`, `searchVector`) are read/written with
@@ -23,7 +27,7 @@ One Nest module per folder under `apps/api/src/modules` (already scaffolded): `a
 
 ## Validation: Zod, not class-validator DTOs
 
-Request/response contracts live once in `@buisnez/shared` as Zod schemas and are imported by both
+Request/response contracts live once in `@biznes/shared` as Zod schemas and are imported by both
 `apps/api` and `apps/web`. The API validates with a custom pipe, not `class-validator` decorators:
 
 - `ZodValidationPipe` (`apps/api/src/common/pipes/zod-validation.pipe.ts`) takes a `ZodSchema`. On failure it

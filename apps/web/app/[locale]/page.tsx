@@ -11,12 +11,13 @@ import { buildMetadata, SITE_URL } from '@/lib/seo/metadata';
 import { itemListJsonLd } from '@/lib/seo/json-ld';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Link } from '@/i18n/navigation';
+import { DailyPick } from '@/components/home/daily-pick';
 import { HeroCarousel } from '@/components/home/hero-carousel';
 import { BusinessCard } from '@/components/business/business-card';
 import { ActivityCard } from '@/components/business/activity-card';
 import { ExploreByCity } from '@/components/business/explore-by-city';
 import { categoryIcon } from '@/lib/utils/category-icons';
-import type { BusinessSummary } from '@buisnez/shared';
+import type { BusinessSummary } from '@biznes/shared';
 
 export const revalidate = 600;
 
@@ -112,23 +113,18 @@ export default async function HomePage({
 
       <HeroCarousel />
 
-      <div className="container space-y-12 pt-10">
-        {recentActivity.length > 0 && (
-          <section className="space-y-8">
-            <h2 className="text-center font-display text-3xl font-bold">
-              {t('recentActivity')}
-            </h2>
-            <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {recentActivity.map((activity) => (
-                <ActivityCard key={activity.id} activity={activity} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section className="space-y-4">
-          <h2 className="font-display text-h2">{t('popularCategories')}</h2>
-          <div className="grid grid-cols-4 gap-x-2 gap-y-6 sm:grid-cols-8">
+      <div className="container home-content space-y-14 pt-9">
+        <section id="categories" className="category-deck space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-h2">{t('popularCategories')}</h2>
+            <Link
+              href="/search"
+              className="text-sm font-semibold text-primary hover:underline"
+            >
+              Explore all →
+            </Link>
+          </div>
+          <div className="category-grid grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
             {topCategories.map((category) => {
               const Icon = categoryIcon(category.icon);
               return (
@@ -137,7 +133,7 @@ export default async function HomePage({
                   href={`/${DEFAULT_CITY_SLUG}/${category.slug}`}
                   className="group flex flex-col items-center gap-2 text-center text-sm font-medium text-ink focus-visible:outline-none"
                 >
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full border border-border bg-white text-ink/80 shadow-sm transition-[transform,box-shadow,background-color,color] duration-[var(--motion-duration)] ease-out group-hover:-translate-y-0.5 group-hover:bg-brand-100 group-hover:text-brand-700 group-hover:shadow-md group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transform-none">
+                  <span className="category-symbol">
                     <Icon className="h-7 w-7" aria-hidden="true" />
                   </span>
                   <span className="group-hover:underline group-hover:decoration-brand-500 group-hover:decoration-2 group-hover:underline-offset-4">
@@ -149,13 +145,25 @@ export default async function HomePage({
           </div>
         </section>
 
-        <ExploreByCity cities={cities} defaultCitySlug={DEFAULT_CITY_SLUG} />
-
+        <DailyPick />
         <DiscoveryRow title={t('featured')} businesses={discovery.featured} />
         <DiscoveryRow
           title={t('highlyRated')}
           businesses={discovery.highlyRated}
         />
+
+        <ExploreByCity cities={cities} defaultCitySlug={DEFAULT_CITY_SLUG} />
+
+        {recentActivity.length > 0 && (
+          <section className="space-y-8">
+            <h2 className="font-display text-h2">{t('recentActivity')}</h2>
+            <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {recentActivity.map((activity) => (
+                <ActivityCard key={activity.id} activity={activity} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {discovery.recent.length > 0 && (
           <section className="space-y-3">

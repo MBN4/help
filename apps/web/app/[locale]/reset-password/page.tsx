@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { resetPasswordRequestSchema } from '@buisnez/shared';
+import { resetPasswordRequestSchema } from '@biznes/shared';
 import { resetPassword } from '@/lib/api';
 import { authErrorKey } from '@/lib/utils/api-error-message';
 import { Link } from '@/i18n/navigation';

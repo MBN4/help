@@ -53,7 +53,7 @@ async function rawRequest(
     headers: {
       'content-type': 'application/json',
       // Required on every mutating request (CsrfGuard) — a cross-site request can't set this header.
-      'x-requested-with': 'buisnez-web',
+      'x-requested-with': 'biznes-web',
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { BadgeCheck, ThumbsUp } from 'lucide-react';
-import type { BusinessReview } from '@buisnez/shared';
+import type { BusinessReview } from '@biznes/shared';
 import { Link } from '@/i18n/navigation';
 import { RatingBadge } from '@/components/business/rating-badge';
 import { Button } from '@/components/ui/button';

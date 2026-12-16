@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { BusinessSummary, PaginationMeta } from '@buisnez/shared';
+import type { BusinessSummary, PaginationMeta } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { SearchService } from '../search/search.service';

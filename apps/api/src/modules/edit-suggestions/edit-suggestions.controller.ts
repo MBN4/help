@@ -1,7 +1,7 @@
 import { Body, Controller, Param, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { CreateEditSuggestionRequest } from '@buisnez/shared';
-import { createEditSuggestionRequestSchema } from '@buisnez/shared';
+import type { CreateEditSuggestionRequest } from '@biznes/shared';
+import { createEditSuggestionRequestSchema } from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { EditSuggestionsService } from './edit-suggestions.service';

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
@@ -7,7 +8,7 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { MailService } from '../src/integrations/mail/mail.service';
 
-const CSRF_HEADER = ['X-Requested-With', 'buisnez-web'] as const;
+const CSRF_HEADER = ['X-Requested-With', 'biznes-web'] as const;
 
 function extractSetCookie(
   res: request.Response,
@@ -24,7 +25,7 @@ describe('Contributions (e2e)', () => {
   let cookie: string;
   let businessId: string;
   const email = `e2e-contrib-${Date.now()}@example.com`;
-  const password = 'super-secret-123';
+  const password = randomUUID();
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import type { CitySummary } from '@buisnez/shared';
+import type { CitySummary } from '@biznes/shared';
 import { Link } from '@/i18n/navigation';
 import { searchBusinesses } from '@/lib/api';
 import { cn } from '@/lib/utils/cn';
@@ -20,7 +20,7 @@ const COLUMN_LIMIT = 5;
 /**
  * docs/17-design-overhaul.md section 4: city chips + "Popular in {city}" / "Trending in {city}"
  * columns, composed entirely from the existing `GET /businesses` search endpoint (no new endpoint) —
- * "popular" = highest-rated (`sort=rating`), "trending" = most-reviewed (`sort=reviews`), since Buisnez
+ * "popular" = highest-rated (`sort=rating`), "trending" = most-reviewed (`sort=reviews`), since Biznes
  * has no search-term tracking to build a literal "top searches" block from (the spec explicitly says
  * not to fabricate one).
  */

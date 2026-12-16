@@ -13,6 +13,7 @@ const [s3Hostname, s3Port] = s3PublicHost ? s3PublicHost.split(':') : [];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: false,
   images: {
     formats: ['image/avif', 'image/webp'],
     // Matched to this app's actual rendered image widths: BusinessCard grid images use

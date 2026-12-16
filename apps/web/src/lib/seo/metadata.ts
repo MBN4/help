@@ -42,7 +42,7 @@ export function buildMetadata({
       title,
       description,
       url: canonical,
-      siteName: 'Buisnez',
+      siteName: 'Biznes',
       locale,
       type: 'website',
       images: image ? [{ url: image }] : undefined,

@@ -25,7 +25,7 @@ import {
   registerRequestSchema,
   resetPasswordRequestSchema,
   verifyEmailRequestSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { Env } from '../../config/env.schema';
 import { AppException } from '../../common/exceptions/app.exception';
 import { getClientIp } from '../../common/utils/client-ip';

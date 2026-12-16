@@ -4,7 +4,7 @@ import type {
   PresignPhotoRequest,
   PresignPhotoResponse,
   UploadedPhoto,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { StorageService } from '../../integrations/storage/storage.service';

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import type { Redis } from 'ioredis';
 import { Env } from '../../config/env.schema';
 import { REDIS_CLIENT } from '../../integrations/redis/redis.constants';

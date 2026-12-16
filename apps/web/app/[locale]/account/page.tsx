@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { ProfileOverview } from '@/components/home/profile-overview';
+import { DailyPick } from '@/components/home/daily-pick';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { updateProfile } from '@/lib/api';
@@ -48,8 +50,13 @@ export default function AccountProfilePage(): React.ReactElement {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{t('profileTitle')}</h1>
-      <form onSubmit={handleSubmit} className="max-w-md space-y-4">
+      <ProfileOverview />
+      <DailyPick />
+      <h2 className="text-2xl font-bold">{t('profileTitle')}</h2>
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4 rounded-2xl border p-5"
+      >
         <div className="space-y-1.5">
           <Label>{t('avatarLabel')}</Label>
           <div className="flex items-center gap-4">
@@ -62,7 +69,9 @@ export default function AccountProfilePage(): React.ReactElement {
                 className="h-16 w-16 rounded-full object-cover"
               />
             ) : (
-              <div className="h-16 w-16 rounded-full bg-muted" />
+              <div className="grid h-16 w-16 place-items-center rounded-full bg-secondary text-xl font-bold text-brand-700">
+                {name.charAt(0).toUpperCase()}
+              </div>
             )}
             <AvatarUploadButton
               onUploaded={(photo) => setAvatarUrl(photo.url)}

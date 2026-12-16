@@ -1,9 +1,6 @@
 # DevOps & Deployment
 
-This doc didn't exist through Phase 8 despite being referenced in the numbered doc map — deployment/env/
-observability details were scattered across `docker-compose.yml`, three `.env.example` files, and
-`docs/PROGRESS.md`'s environment-quirk notes. Written in Phase 9 as the single place to look. Keep it in
-sync: update this doc whenever an env var, port, or external-service dependency changes.
+Follow the [fresh checkout guide](../README.md) for installation. Local service credentials and signing keys are generated once per workspace. Never commit environment files, upload a local Docker volume or include credentials in logs.
 
 ## Local stack
 
@@ -15,7 +12,7 @@ deployment target without that conflict can use the defaults instead.
 | ---------------- | ------------------------ | -------------- | -------------------- | ---------------------------------------------------- |
 | Postgres/PostGIS | `postgis/postgis:16-3.4` | 5432           | **5544**             | Host already runs another project's Postgres on 5432 |
 | Redis            | `redis:7-alpine`         | 6379           | **6390**             | Host already runs another project's Redis on 6379    |
-| MinIO (API)      | `minio/minio:latest`     | 9000           | **9102**             | Host already runs another project's MinIO on 9000    |
+| MinIO (API)      | `bitnamilegacy/minio`    | 9000           | **9102**             | Host already runs another project's MinIO on 9000    |
 | MinIO (console)  | —                        | 9001           | **9103**             | Same                                                 |
 
 **The recurring trap this remap has caused twice before** (Phase 4, Phase 8): a consumer of the storage
@@ -32,15 +29,22 @@ Bring the stack up: `docker compose up -d`. Reset it to a clean, freshly-seeded 
 
 ## Environment variables
 
-There's one root `.env.example` covering both apps' shared concerns, plus `apps/api/.env.example` and
-`apps/web/.env.example` for each app's own process. All three must stay in sync for any var used by both
-processes (e.g. `REVALIDATE_SECRET`, the `S3_*` vars).
+Run `node scripts/setup-local.mjs` only for a new installation. It refuses to overwrite any existing configuration. Files are created with owner-only permissions. Keep a protected backup of existing configuration before changing a service.
+
+| Local file               | Contents                                                        |
+| ------------------------ | --------------------------------------------------------------- |
+| `.env`                   | Compose database and object store credentials                   |
+| `apps/api/.env`          | Database and Redis URLs, signing keys, storage and revalidation |
+| `apps/web/.env.local`    | Public endpoints and server-side revalidation key               |
+| `packages/database/.env` | Prisma URL and local demo passwords for seed and browser tests  |
+
+For existing volumes, preserve the database and storage identifiers. Change PostgreSQL passwords inside PostgreSQL first and update all dependent URLs. Changing Compose variables alone does not update existing database roles. Keep the MinIO root credentials in sync with the local API. Use a separate limited storage key in production. Use an isolated development stack for tests. All Compose host ports bind to loopback. The pinned Bitnami legacy image is for local use only.
 
 | Var                                                                                                                              | Used by                        | Notes                                                                                                                                            |
 | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `DATABASE_URL`                                                                                                                   | api, database package          | Points at the remapped Postgres port locally                                                                                                     |
 | `REDIS_URL`                                                                                                                      | api                            | Points at the remapped Redis port locally                                                                                                        |
-| `JWT_SECRET` / `JWT_REFRESH_SECRET`                                                                                              | api                            | Long random secrets in any real environment                                                                                                      |
+| `JWT_SECRET` / `JWT_REFRESH_SECRET`                                                                                              | api                            | Distinct random values of at least 32 characters each                                                                                            |
 | `WEB_ORIGIN`                                                                                                                     | api                            | CORS allow-origin                                                                                                                                |
 | `NEXT_PUBLIC_API_URL`                                                                                                            | web                            | Base URL the browser calls                                                                                                                       |
 | `NEXT_PUBLIC_SITE_URL`                                                                                                           | web                            | Used for canonical URLs, JSON-LD, sitemap                                                                                                        |
@@ -123,13 +127,12 @@ Chosen over a single self-managed VPS for lower ops burden (managed backups/TLS/
    `DATABASE_URL` at any Postgres 16 instance with the `postgis`/`pg_trgm` extensions enabled), and a managed
    Redis. Generate a Railway API token (`railway_token`) and store it as the `RAILWAY_TOKEN` GitHub Actions
    secret — `.github/workflows/deploy.yml` uses it to trigger a deploy on every push to `main` (after the
-   same lint/typecheck/build gate as CI).
+   same lint/typecheck/build gate as CI). Set the repository variable `RAILWAY_SERVICE` if the service name differs from `biznes-api`.
 4. **Cloudflare R2**: create a bucket, an R2 API token (S3-compatible), enable public access (or a custom
    domain) for the bucket. Set `S3_ENDPOINT`/`S3_ACCESS_KEY_ID`/`S3_SECRET_ACCESS_KEY`/`S3_BUCKET`/
    `S3_PUBLIC_URL_BASE`/`NEXT_PUBLIC_S3_PUBLIC_HOST` accordingly (`S3_FORCE_PATH_STYLE=false` for R2).
 5. **Run migrations against the real database once, before first deploy**:
-   `DATABASE_URL=<railway-postgres-url> pnpm --filter @buisnez/database exec prisma migrate deploy --schema packages/database/prisma/schema.prisma`,
-   then seed taxonomy/demo data or skip straight to the real-data import below.
+   Inject `DATABASE_URL` through the deployment environment and run `pnpm --filter @biznes/database exec prisma migrate deploy`. Provision taxonomy and import real data. Never run the demo seeder in production.
 6. **Set every secret** (Railway service variables + Vercel project env vars — never committed, never in
    `.env` files in the repo) per the table in [Environment variables](#environment-variables) above, using
    real values once each provider account exists (Maps, Sentry, PostHog, OAuth, email, R2). See
@@ -137,7 +140,7 @@ Chosen over a single self-managed VPS for lower ops burden (managed backups/TLS/
 
 ### Importing real launch-city listings
 
-`scripts/import-businesses.ts` (`pnpm --filter @buisnez/database run db:import-businesses -- <path-to-csv>`)
+`scripts/import-businesses.ts` (`pnpm --filter @biznes/database run db:import-businesses -- <path-to-csv>`)
 upserts businesses from a CSV (see the script's header comment for the exact column list) — creates them as
 `PENDING`/unverified, same as any other new listing, so an admin still reviews and publishes each one through
 the existing `/admin/businesses` moderation surface rather than this script silently going live. Idempotent

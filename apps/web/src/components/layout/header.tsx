@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { MapPin, Search, Star } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { getCategoryTree, getCities } from '@/lib/api';
@@ -18,29 +18,32 @@ export async function Header(): Promise<React.ReactElement> {
 
   return (
     <HeaderShell>
-      <div className="container flex h-16 items-center gap-4">
+      <div className="container flex h-16 group-data-[overlay=true]/hdr:h-20 items-center gap-4">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-0.5 font-display text-xl font-bold tracking-tight text-ink group-data-[overlay=true]/hdr:text-white"
+          className="flex shrink-0 items-center gap-0.5 font-display text-2xl font-bold tracking-tight text-ink group-data-[overlay=true]/hdr:text-white"
         >
-          Buisnez
-          <span className="text-brand-600">.</span>
+          <span className="brand-pin">
+            <MapPin size={36} fill="currentColor" />
+            <Star size={14} fill="white" />
+          </span>
+          Biznes
         </Link>
 
-        <div className="hidden flex-1 md:flex md:max-w-2xl">
+        <div className="hidden min-w-0 flex-1 md:flex md:max-w-2xl group-data-[overlay=true]/hdr:hidden">
           <SearchBar variant="header" />
         </div>
 
         <div className="ms-auto hidden items-center gap-4 text-sm font-medium md:flex">
           <Link
             href="/account/businesses"
-            className="whitespace-nowrap text-ink/80 hover:text-ink group-data-[overlay=true]/hdr:text-white group-data-[overlay=true]/hdr:hover:text-white/80"
+            className="hidden xl:block group-data-[overlay=true]/hdr:block whitespace-nowrap text-ink/80 hover:text-ink group-data-[overlay=true]/hdr:text-white group-data-[overlay=true]/hdr:hover:text-white/80"
           >
             {t('forBusiness')}
           </Link>
           <Link
             href="/search"
-            className="whitespace-nowrap text-ink/80 hover:text-ink group-data-[overlay=true]/hdr:text-white group-data-[overlay=true]/hdr:hover:text-white/80"
+            className="hidden xl:block group-data-[overlay=true]/hdr:block whitespace-nowrap text-ink/80 hover:text-ink group-data-[overlay=true]/hdr:text-white group-data-[overlay=true]/hdr:hover:text-white/80"
           >
             {t('writeReview')}
           </Link>
@@ -56,11 +59,11 @@ export async function Header(): Promise<React.ReactElement> {
         </Link>
       </div>
 
-      <div className="border-t border-border px-4 py-1 group-data-[overlay=true]/hdr:border-transparent md:hidden">
+      <div className="group-data-[overlay=true]/hdr:hidden border-t border-border px-4 py-1 group-data-[overlay=true]/hdr:border-transparent md:hidden">
         <LocationPicker cities={cities} />
       </div>
 
-      <div className="border-t border-border group-data-[overlay=true]/hdr:border-transparent">
+      <div className="group-data-[overlay=true]/hdr:hidden border-t border-border group-data-[overlay=true]/hdr:border-transparent">
         <CategoryBar categories={categories} citySlug={DEFAULT_CITY_SLUG} />
       </div>
     </HeaderShell>

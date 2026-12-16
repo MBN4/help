@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import { Roles } from '../../common/decorators/roles.decorator';
 
 @Controller('admin')

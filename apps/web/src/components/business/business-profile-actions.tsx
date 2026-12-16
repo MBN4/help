@@ -5,7 +5,7 @@ import {
   formatPhonePK,
   getWhatsAppTarget,
   toTelHref,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { FavoriteButton } from './favorite-button';
 import { ShareButton } from './share-button';
 import { Button } from '@/components/ui/button';

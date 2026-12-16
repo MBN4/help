@@ -1,10 +1,10 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { CreateAppealRequest, CreateReportRequest } from '@buisnez/shared';
+import type { CreateAppealRequest, CreateReportRequest } from '@biznes/shared';
 import {
   createAppealRequestSchema,
   createReportRequestSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { ReportsService } from './reports.service';

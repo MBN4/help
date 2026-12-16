@@ -1,53 +1,19 @@
-# Buisnez Documentation
+# Biznes documentation
 
-Buisnez is a Pakistan-first local discovery and review platform. The web application is server-rendered for public discovery, while the NestJS API remains decoupled so a future mobile client can use the same backend.
+Start with the [installation and sign-in guide](../README.md). The pnpm workspace contains the Next.js web client, NestJS API and shared Prisma, Zod and tooling packages.
 
-## Phase 0
+## Where to start
 
-Phase 0 provides the runnable monorepo foundation only:
+| Task                  | Route                 | What to expect                                             |
+| --------------------- | --------------------- | ---------------------------------------------------------- |
+| Find a business       | `/` or `/search`      | Search suggestions, city filters and mapped results        |
+| Save a recommendation | `/account`            | Daily picks, favourites and contribution counts            |
+| Manage a listing      | `/account/businesses` | Listing search, review replies and editing shortcuts       |
+| Moderate content      | `/admin`              | City rankings, ratings, publication status and work queues |
 
-- `apps/web`: Next.js App Router application on port `3000`.
-- `apps/api`: NestJS REST API on port `4000`, with the global prefix `/api/v1`.
-- `packages/database`: Prisma client package with an empty PostgreSQL/PostGIS schema.
-- `packages/shared`: shared TypeScript barrel package for future schemas, types, enums, constants, and utilities.
-- `packages/config`: shared ESLint, Prettier, TypeScript, and Tailwind configuration.
+The numbered guides describe the implementation. The original design briefs and progress log preserve earlier decisions. Follow the [current frontend guide](07-frontend.md) and [operations guide](13-devops-deployment.md) where earlier phases differ.
 
-The only API endpoint in this phase is `GET /api/v1/health`.
-
-## Local Setup
-
-Requirements:
-
-- Node.js `24.3.0` or a compatible Node.js `20+` release.
-- pnpm `9.15.0`.
-- Docker with Compose support.
-
-Install dependencies and start both applications:
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Start local infrastructure:
-
-```bash
-docker compose up -d
-```
-
-The API health check is available at `http://localhost:4000/api/v1/health` and the web application at `http://localhost:3000`.
-
-## Quality Checks
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm build
-```
-
-Copy `.env.example` files to local environment files as needed. Secrets must never be committed.
-
-## Documentation Map
+## Documentation map
 
 - [`01-product-overview.md`](01-product-overview.md): product scope, geography model, category tree, feature list.
 - [`03-tech-stack.md`](03-tech-stack.md): full technology stack and why, across backend, frontend, and shared packages.
@@ -64,4 +30,5 @@ Copy `.env.example` files to local environment files as needed. Secrets must nev
 - [`14-build-roadmap.md`](14-build-roadmap.md): one-page phase timeline and Phase 10 launch infra decisions.
 - [`15-conventions.md`](15-conventions.md): coding and architecture conventions.
 - [`16-ai-prompts.md`](16-ai-prompts.md): phase-by-phase build prompts for AI-assisted development.
+- [Original design brief](17-design-overhaul.md) and [UI roadmap](18-yelp-ui-roadmap.md) for historical context.
 - [`PROGRESS.md`](PROGRESS.md): current phase status and verified versions.

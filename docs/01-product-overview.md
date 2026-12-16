@@ -1,6 +1,10 @@
 # Product Overview
 
-Buisnez is a Pakistan-first local discovery and review platform: think "Yelp for Pakistan." Customers search
+## Current experience
+
+Customers can browse without signing in. A signed-in customer can save a daily suggestion and track contributions. Owners can compare listings and see which reviews need a reply. Moderators have limited dashboard access. Administrators also manage users and taxonomy. See [role permissions](10-auth-roles.md).
+
+Biznes is a Pakistan-first local discovery and review platform: think "Yelp for Pakistan." Customers search
 for and review local businesses; business owners claim and manage their listings.
 
 ## Users

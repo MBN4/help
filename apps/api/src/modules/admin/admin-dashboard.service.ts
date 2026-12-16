@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { BusinessStatus } from '@buisnez/database';
-import type { AdminDashboard } from '@buisnez/shared';
+import { BusinessStatus } from '@biznes/database';
+import type { AdminDashboard } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
@@ -9,6 +9,8 @@ export class AdminDashboardService {
 
   async getDashboard(): Promise<AdminDashboard> {
     const [
+      ratings,
+      topCities,
       statusGroups,
       totalUsers,
       totalReviews,
@@ -16,6 +18,18 @@ export class AdminDashboardService {
       openReportsCount,
       photosPendingCount,
     ] = await Promise.all([
+      this.prisma.review.groupBy({
+        by: ['rating'],
+        where: { status: 'PUBLISHED' },
+        _count: { _all: true },
+      }),
+      this.prisma.$queryRaw<AdminDashboard['topCities']>`
+        SELECT c.name, c.slug, COUNT(*)::int AS count
+        FROM "Business" b JOIN "City" c ON c.id = b."cityId"
+        WHERE b.status = 'PUBLISHED' AND b."deletedAt" IS NULL
+        GROUP BY c.id, c.name, c.slug
+        ORDER BY count DESC, c.name ASC LIMIT 5
+      `,
       this.prisma.business.groupBy({
         by: ['status'],
         where: { deletedAt: null },
@@ -36,6 +50,11 @@ export class AdminDashboardService {
     }
 
     return {
+      topCities,
+      publishedRatings: ratings.map(({ rating, _count }) => ({
+        rating,
+        count: _count._all,
+      })),
       businessesByStatus,
       totalUsers,
       totalReviews,

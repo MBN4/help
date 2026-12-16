@@ -13,7 +13,7 @@ import {
   type ReplyToReviewRequest,
   type UpdateBusinessInfoRequest,
   type UpdateBusinessServiceRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { apiRequest } from './client';
 
 export async function getMyOwnedBusinesses() {

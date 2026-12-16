@@ -29,7 +29,7 @@ export default function AdminLayout({
   React.useEffect(() => {
     if (isLoading) return;
     if (!isAuthenticated || !isModeratorOrAdmin) {
-      router.replace('/');
+      router.replace(`/login?returnTo=${encodeURIComponent(pathname)}`);
       return;
     }
     // Defense in depth: a MODERATOR navigating directly to an ADMIN-only route gets redirected too, even
@@ -50,6 +50,7 @@ export default function AdminLayout({
   if (isLoading || !isAuthenticated || !isModeratorOrAdmin) {
     return (
       <div className="container space-y-4 py-10">
+        <h1 className="sr-only">Loading administration…</h1>
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full" />
       </div>
@@ -73,14 +74,14 @@ export default function AdminLayout({
   ];
 
   return (
-    <div className="container grid gap-8 py-8 lg:grid-cols-[200px_1fr]">
-      <aside className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+    <div className="container workspace grid gap-6 py-8 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <aside className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
         {navItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}
             className={cn(
-              'shrink-0 rounded-md px-3 py-2 text-sm font-medium',
+              'shrink-0 rounded-xl px-4 py-3 text-sm font-medium',
               pathname === item.href
                 ? 'bg-secondary text-brand-700'
                 : 'text-muted-foreground hover:bg-secondary',

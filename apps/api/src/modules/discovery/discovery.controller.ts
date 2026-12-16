@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import type { HomeDiscovery, RecentActivityItem } from '@buisnez/shared';
+import type { HomeDiscovery, RecentActivityItem } from '@biznes/shared';
 import { Public } from '../../common/decorators/public.decorator';
 import { DiscoveryService } from './discovery.service';
 

@@ -13,10 +13,7 @@ const badgeVariants = cva(
         success: 'border-transparent bg-success text-success-foreground',
         warning: 'border-transparent bg-warning text-warning-foreground',
         accent: 'border-transparent bg-accent text-accent-foreground',
-        /* Tinted-pill open/closed status. Open uses the brand red tint (brand-700 on brand-100, well above
-           4.5:1 — axe's color-contrast rule is enforced in e2e); Closed is a quiet neutral so the two
-           never read as "good red / bad red". */
-        open: 'border-transparent bg-brand-100 text-brand-700',
+        open: 'border-transparent bg-emerald-50 text-emerald-800',
         closed: 'border-transparent bg-muted text-muted-foreground',
       },
     },

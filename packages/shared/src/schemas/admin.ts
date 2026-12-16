@@ -9,6 +9,12 @@ import { paginationQuerySchema } from './pagination';
 // ---------------------------------------------------------------------------
 
 export const adminDashboardSchema = z.object({
+  publishedRatings: z.array(
+    z.object({ rating: z.number().int(), count: z.number().int() }),
+  ),
+  topCities: z.array(
+    z.object({ name: z.string(), slug: z.string(), count: z.number().int() }),
+  ),
   businessesByStatus: z.record(businessStatusSchema, z.number().int()),
   totalUsers: z.number().int(),
   totalReviews: z.number().int(),

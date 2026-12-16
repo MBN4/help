@@ -15,9 +15,9 @@ export function useFavoriteIds(): {
   favoriteIds: Set<string>;
   isLoading: boolean;
 } {
-  const { isAuthenticated } = useSession();
+  const { isAuthenticated, user } = useSession();
   const query = useQuery({
-    queryKey: FAVORITE_IDS_QUERY_KEY,
+    queryKey: [...FAVORITE_IDS_QUERY_KEY, user?.id],
     queryFn: async () => (await getMyFavoriteIds()).data,
     enabled: isAuthenticated,
     staleTime: 30_000,
@@ -32,6 +32,9 @@ export function useFavoriteIds(): {
 export function useInvalidateFavoriteIds(): () => Promise<void> {
   const queryClient = useQueryClient();
   return async () => {
-    await queryClient.invalidateQueries({ queryKey: FAVORITE_IDS_QUERY_KEY });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: FAVORITE_IDS_QUERY_KEY }),
+      queryClient.invalidateQueries({ queryKey: ['my-favorites'] }),
+    ]);
   };
 }

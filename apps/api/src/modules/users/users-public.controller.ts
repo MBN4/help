@@ -1,5 +1,5 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import type { PublicUserProfile } from '@buisnez/shared';
+import type { PublicUserProfile } from '@biznes/shared';
 import { Public } from '../../common/decorators/public.decorator';
 import { UsersService } from './users.service';
 

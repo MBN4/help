@@ -8,18 +8,18 @@ import {
   Query,
 } from '@nestjs/common';
 import { z } from 'zod';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import type {
   ApproveClaimRequest,
   Claim,
   CreateClaimRequest,
   RejectClaimRequest,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   approveClaimRequestSchema,
   createClaimRequestSchema,
   rejectClaimRequestSchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { Roles } from '../../common/decorators/roles.decorator';

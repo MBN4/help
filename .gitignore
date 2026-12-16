@@ -7,7 +7,13 @@ coverage/
 test-results/
 playwright-report/
 .env
-.env.local
-.env.*.local
-!.env.example
+.env.*
+*.env
+*.env.*
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
 *.log
+secrets/

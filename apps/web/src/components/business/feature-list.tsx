@@ -1,5 +1,5 @@
 import { CheckCircle2 } from 'lucide-react';
-import type { BusinessFeatureRef } from '@buisnez/shared';
+import type { BusinessFeatureRef } from '@biznes/shared';
 
 export interface FeatureListProps {
   features: BusinessFeatureRef[];

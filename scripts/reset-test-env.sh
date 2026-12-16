@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "[reset-test-env] resetting database (migrate reset --force + seed)..."
-pnpm --filter @buisnez/database db:reset-test
+pnpm --filter @biznes/database db:reset-test
 
 echo "[reset-test-env] flushing Redis (clears cached search/discovery results and rate-limit buckets)..."
 docker compose exec -T redis redis-cli FLUSHALL >/dev/null

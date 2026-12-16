@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { formatPKR, type BusinessServiceItem } from '@buisnez/shared';
+import { formatPKR, type BusinessServiceItem } from '@biznes/shared';
 import {
   ApiError,
   createBusinessService,

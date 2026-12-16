@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { businessFeatureSchema } from '@buisnez/shared';
+import { businessFeatureSchema } from '@biznes/shared';
 import { apiRequest } from './client';
 
 export async function getFeatures() {

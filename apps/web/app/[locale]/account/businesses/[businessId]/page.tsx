@@ -7,7 +7,7 @@ import type {
   BusinessManageProfile,
   BusinessPhoto,
   BusinessReview,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import {
   ApiError,
   getBusinessPhotos,
@@ -17,7 +17,19 @@ import {
 } from '@/lib/api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { Link } from '@/i18n/navigation';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Star,
+  Clock,
+  Store,
+  ListChecks,
+  Briefcase,
+  Images,
+  MapPin,
+  MessagesSquare,
+} from 'lucide-react';
 import { CoreInfoForm } from '@/components/business-owner/core-info-form';
 import { HoursEditor } from '@/components/business-owner/hours-editor';
 import { FeaturesEditor } from '@/components/business-owner/features-editor';
@@ -26,6 +38,15 @@ import { PhotosEditor } from '@/components/business-owner/photos-editor';
 import { ReviewsEditor } from '@/components/business-owner/reviews-editor';
 import { LazyPinDropMap } from '@/components/business-owner/lazy-pin-drop-map';
 
+const sections = {
+  info: Store,
+  hours: Clock,
+  features: ListChecks,
+  services: Briefcase,
+  photos: Images,
+  location: MapPin,
+  reviews: MessagesSquare,
+};
 const LAHORE_FALLBACK_CENTER = { lat: 31.5204, lng: 74.3587 };
 
 function LocationEditor({
@@ -125,6 +146,13 @@ export default function BusinessManagePage(): React.ReactElement {
     };
   }, [businessId, t]);
 
+  React.useEffect(() => {
+    if (loading) return;
+    const hash = window.location.hash.slice(1);
+    if (Object.hasOwn(sections, hash))
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'instant' });
+  }, [loading, businessId]);
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -143,31 +171,71 @@ export default function BusinessManagePage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-10">
-      <h1 className="text-2xl font-bold">{business.name}</h1>
+    <div className="owner-editor space-y-5">
+      <Link
+        className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary"
+        href="/account/businesses"
+      >
+        <ArrowLeft size={16} />
+        All businesses
+      </Link>
+      <div className="owner-cover">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+            {t(`status.${business.status}`)}
+          </span>
+          {business.status === 'PUBLISHED' && (
+            <Link
+              className="flex items-center gap-1 text-sm font-semibold hover:underline"
+              href={`/business/${business.slug}`}
+            >
+              View public page
+              <ArrowUpRight size={16} />
+            </Link>
+          )}
+        </div>
+        <h1 className="mb-2 mt-5 text-3xl font-extrabold text-white">
+          {business.name}
+        </h1>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-white/90">
+          {business.category.name} · {business.city.name}
+          <Star size={15} fill="#ffc25a" stroke="#ffc25a" />
+          {business.aggregates.averageRating?.toFixed(1) ?? '—'} ·{' '}
+          {t('reviewCount', { count: business.aggregates.reviewCount })}
+        </div>
+      </div>
+      <nav
+        aria-label="Listing sections"
+        className="flex gap-1 overflow-x-auto rounded-2xl border bg-white p-2"
+      >
+        {Object.entries(sections).map(([id, Icon]) => (
+          <a
+            key={id}
+            className="flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium hover:bg-secondary hover:text-primary"
+            href={'#' + id}
+          >
+            <Icon size={16} />
+            {t(`sections.${id}`)}
+          </a>
+        ))}
+      </nav>
 
-      <section className="space-y-3">
+      <section id="info" className="scroll-mt-44 space-y-4">
         <h2 className="text-lg font-semibold">{t('sections.info')}</h2>
         <CoreInfoForm business={business} onSaved={setBusiness} />
       </section>
 
-      <Separator />
-
-      <section className="space-y-3">
+      <section id="hours" className="scroll-mt-44 space-y-4">
         <h2 className="text-lg font-semibold">{t('sections.hours')}</h2>
         <HoursEditor business={business} onSaved={setBusiness} />
       </section>
 
-      <Separator />
-
-      <section className="space-y-3">
+      <section id="features" className="scroll-mt-44 space-y-4">
         <h2 className="text-lg font-semibold">{t('sections.features')}</h2>
         <FeaturesEditor business={business} onSaved={setBusiness} />
       </section>
 
-      <Separator />
-
-      <section className="space-y-3">
+      <section id="services" className="scroll-mt-44 space-y-4">
         <h2 className="text-lg font-semibold">{t('sections.services')}</h2>
         <ServicesEditor
           businessId={business.id}
@@ -180,9 +248,7 @@ export default function BusinessManagePage(): React.ReactElement {
         />
       </section>
 
-      <Separator />
-
-      <section className="space-y-3">
+      <section id="photos" className="scroll-mt-44 space-y-4">
         <h2 className="text-lg font-semibold">{t('sections.photos')}</h2>
         <PhotosEditor
           businessId={business.id}
@@ -191,16 +257,12 @@ export default function BusinessManagePage(): React.ReactElement {
         />
       </section>
 
-      <Separator />
-
-      <section className="space-y-3">
+      <section id="location" className="scroll-mt-44 space-y-4">
         <h2 className="text-lg font-semibold">{t('sections.location')}</h2>
         <LocationEditor business={business} onSaved={setBusiness} />
       </section>
 
-      <Separator />
-
-      <section className="space-y-3">
+      <section id="reviews" className="scroll-mt-44 space-y-4">
         <h2 className="text-lg font-semibold">{t('sections.reviews')}</h2>
         <ReviewsEditor
           businessId={business.id}

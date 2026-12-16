@@ -17,9 +17,7 @@ interface RevalidateBody {
  *   (review create/update).
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const secret =
-    request.headers.get('x-revalidate-secret') ??
-    request.nextUrl.searchParams.get('secret');
+  const secret = request.headers.get('x-revalidate-secret');
   const expected = process.env.REVALIDATE_SECRET;
 
   if (!expected || secret !== expected) {

@@ -4,7 +4,7 @@ import { AppException } from '../exceptions/app.exception';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const REQUIRED_HEADER = 'x-requested-with';
-const REQUIRED_VALUE = 'buisnez-web';
+const REQUIRED_VALUE = 'biznes-web';
 
 /**
  * Now that auth is cookie-based, browsers attach cookies automatically to cross-site requests too.

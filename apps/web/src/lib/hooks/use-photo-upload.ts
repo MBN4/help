@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { UploadedPhoto } from '@buisnez/shared';
+import type { UploadedPhoto } from '@biznes/shared';
 import { confirmPhotoUpload, presignPhotoUpload } from '@/lib/api';
 
 export type PhotoUploadStage = 'idle' | 'uploading' | 'processing' | 'error';

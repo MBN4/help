@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import { Prisma } from '@buisnez/database';
+import { Prisma } from '@biznes/database';
 import type { Response } from 'express';
 import { isAppExceptionPayload } from '../exceptions/app.exception';
 import { SentryService } from '../../integrations/sentry/sentry.service';

@@ -24,6 +24,8 @@ See [`10-auth-roles.md`](10-auth-roles.md) for the ban-revocation mechanism and 
 ```
 {
   businessesByStatus: Record<BusinessStatus, number>,  // excludes soft-deleted (deletedAt: null)
+  topCities: Array<{ name: string, slug: string, count: number }>,
+  publishedRatings: Array<{ rating: number, count: number }>,
   totalUsers: number,
   totalReviews: number,
   pendingClaimsCount: number,
@@ -31,6 +33,8 @@ See [`10-auth-roles.md`](10-auth-roles.md) for the ban-revocation mechanism and 
   photosPendingCount: number, // Photo.status = PENDING
 }
 ```
+
+The city chart ranks up to five cities by published, non-deleted listings. Ties sort by city name. Selecting a bar opens the corresponding city search. The star chart calculates a weighted mean from published ratings. The total review card includes all statuses. The status ring divides published listings by all non-deleted listings. Refresh fetches the latest values and updates the Pakistan time label. Queue links open claims, reports and content moderation.
 
 ## Claims queue
 
@@ -188,7 +192,7 @@ resolve accept an optional reason. The frontend shows a real confirm-with-reason
 
 ## Frontend (`apps/web/app/[locale]/admin`)
 
-CSR, role-gated layout (`layout.tsx`) using `useSession()`; redirects non-MODERATOR/non-ADMIN users away.
+CSR, role-gated layout (`layout.tsx`) using `useSession()`; routes visitors without staff access to admin sign-in and preserves the requested path.
 Sidebar nav hides Users/Taxonomy/Featured-toggle entirely for MODERATOR. Pages: `page.tsx` (dashboard),
 `claims/`, `reports/` (+ `[id]`), `content/`, `businesses/` (+ `[businessId]`), `users/` (+ `[userId]`,
 ADMIN-only route), `taxonomy/` (ADMIN-only), `moderation-log/`. API client functions in

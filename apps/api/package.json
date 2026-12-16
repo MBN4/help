@@ -1,5 +1,5 @@
 {
-  "name": "@buisnez/api",
+  "name": "@biznes/api",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -14,8 +14,8 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.716.0",
     "@aws-sdk/s3-request-presigner": "^3.716.0",
-    "@buisnez/database": "workspace:*",
-    "@buisnez/shared": "workspace:*",
+    "@biznes/database": "workspace:*",
+    "@biznes/shared": "workspace:*",
     "@nest-lab/throttler-storage-redis": "^1.2.0",
     "@nestjs/common": "^11.1.6",
     "@nestjs/config": "^4.0.4",
@@ -38,7 +38,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@buisnez/config": "workspace:*",
+    "@biznes/config": "workspace:*",
     "@nestjs/cli": "^11.0.10",
     "@nestjs/schematics": "^11.0.7",
     "@nestjs/testing": "^11.1.6",

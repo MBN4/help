@@ -1,4 +1,4 @@
-import { Prisma } from '@buisnez/database';
+import { Prisma } from '@biznes/database';
 
 /** "Trust a business's own rating once it has ~5+ reviews" — see docs/09-search-discovery.md. */
 export const BAYESIAN_PRIOR_WEIGHT = 5;

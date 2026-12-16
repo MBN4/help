@@ -4,7 +4,7 @@ import {
   citySummarySchema,
   cityDetailSchema,
   provinceSummarySchema,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { apiRequest } from './client';
 
 export async function getProvinces() {

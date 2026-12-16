@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { hash, verify } from '@node-rs/argon2';
-import { User } from '@buisnez/database';
-import { AuthUser, LoginRequest, RegisterRequest } from '@buisnez/shared';
+import { User } from '@biznes/database';
+import { AuthUser, LoginRequest, RegisterRequest } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MailService } from '../../integrations/mail/mail.service';
 import { AppException } from '../../common/exceptions/app.exception';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Role } from '@buisnez/database';
-import type { ListAdminUsersQuery } from '@buisnez/shared';
+import { Role } from '@biznes/database';
+import type { ListAdminUsersQuery } from '@biznes/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { TokenService } from '../../modules/auth/token.service';

@@ -1,5 +1,7 @@
 # Reviews, Contributions & Trust/Safety
 
+Saving or removing a daily pick refreshes both the account total and the favourites list. Owners can find unanswered published reviews from the dashboard and respond in the listing editor. The admin ratings chart excludes unpublished reviews.
+
 Covers everything a signed-in user can create: reviews (with sub-ratings and photos), photo uploads, favourites,
 helpful votes, and reports. Written retroactively against what Phase 5 actually built (see
 [`PROGRESS.md`](PROGRESS.md) for the full deviation log) — no such doc existed before this phase, and the
@@ -258,7 +260,7 @@ all — the guards here are a stopgap, not a replacement for that queue.
 ### Storage (`apps/api/src/integrations/storage`)
 
 `StorageService` wraps `@aws-sdk/client-s3` (works against both MinIO and R2 — same S3-compatible API), reads
-`S3_*` env vars (see `.env.example`), and on boot best-effort creates the bucket + a public-read policy if
+`S3_*` env vars (see the [storage settings](13-devops-deployment.md#environment-variables)), and on boot best-effort creates the bucket + a public-read policy if
 missing (MinIO starts with neither; no-op-safe against R2, which is configured differently in production).
 
 ### Endpoints
@@ -330,5 +332,5 @@ photos" pages.
 ## CSRF (cross-cutting, applies to every mutating endpoint above)
 
 See [`10-auth-roles.md`](10-auth-roles.md)'s CSRF section — every `POST`/`PUT`/`PATCH`/`DELETE` above requires
-the `X-Requested-With: buisnez-web` header, enforced by the global `CsrfGuard`. All of Phase 5's mutating
+the `X-Requested-With: biznes-web` header, enforced by the global `CsrfGuard`. All of Phase 5's mutating
 endpoints ship rate limits or the verified-email gate (or both) on top of that where relevant.

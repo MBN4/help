@@ -1,3 +1,4 @@
+import { requiredSetting } from './local-config';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -5,11 +6,9 @@ import { test, expect, type Page } from '@playwright/test';
 
 const API_BASE = process.env.E2E_API_URL ?? 'http://localhost:4000/api/v1';
 const API_LOG_PATH = process.env.E2E_API_LOG_PATH ?? '/tmp/api-server.log';
-const DB_URL =
-  process.env.DATABASE_URL ??
-  'postgresql://buisnez:buisnez@localhost:5544/buisnez';
-const ADMIN_EMAIL = 'admin@buisnez.pk';
-const ADMIN_PASSWORD = 'Password123!';
+const DB_URL = requiredSetting('DATABASE_URL');
+const ADMIN_EMAIL = 'admin@biznes.pk';
+const ADMIN_PASSWORD = requiredSetting('SEED_ADMIN_PASSWORD');
 
 /**
  * Phase 7 admin/moderation Playwright coverage. Self-seeded/self-cleaned fixtures only (own business, own
@@ -117,11 +116,11 @@ test.describe('Phase 7: admin & moderation', () => {
 
   let business: TestBusiness;
   const claimantEmail = uniqueEmail('claimant');
-  const claimantPassword = 'CorrectHorse123!';
+  const claimantPassword = randomUUID();
   const moderatorEmail = uniqueEmail('moderator');
-  const moderatorPassword = 'CorrectHorse123!';
+  const moderatorPassword = randomUUID();
   const banTargetEmail = uniqueEmail('bantarget');
-  const banTargetPassword = 'CorrectHorse123!';
+  const banTargetPassword = randomUUID();
 
   test.beforeAll(() => {
     business = seedUnclaimedBusiness();
@@ -178,7 +177,7 @@ test.describe('Phase 7: admin & moderation', () => {
         async () => {
           const res = await modPage.request.get(
             `${API_BASE}/admin/businesses/${business.id}`,
-            { headers: { 'x-requested-with': 'buisnez-web' } },
+            { headers: { 'x-requested-with': 'biznes-web' } },
           );
           const body = (await res.json()) as {
             data: { ownerId: string | null };

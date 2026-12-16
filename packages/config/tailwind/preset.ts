@@ -62,7 +62,7 @@ const preset: Partial<Config> = {
           DEFAULT: 'hsl(var(--warning))',
           foreground: 'hsl(var(--warning-foreground))',
         },
-        /* Buisnez brand tokens (Phase 11 design overhaul) — direct names per docs/17-design-overhaul.md,
+        /* Biznes brand tokens (Phase 11 design overhaul) — direct names per docs/17-design-overhaul.md,
            for callers that want the exact brand color rather than a semantic slot (e.g. the header is
            always emerald-900, never `bg-primary`, so a future primary-color change doesn't repaint it). */
         emerald: {

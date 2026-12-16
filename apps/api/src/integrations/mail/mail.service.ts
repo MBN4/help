@@ -10,12 +10,12 @@ export class MailService {
 
   sendEmailVerification(to: string, token: string): void {
     const link = `${this.config.get('WEB_ORIGIN', { infer: true })}/verify-email?token=${token}`;
-    this.log(to, 'Verify your Buisnez account', link);
+    this.log(to, 'Verify your Biznes account', link);
   }
 
   sendPasswordReset(to: string, token: string): void {
     const link = `${this.config.get('WEB_ORIGIN', { infer: true })}/reset-password?token=${token}`;
-    this.log(to, 'Reset your Buisnez password', link);
+    this.log(to, 'Reset your Biznes password', link);
   }
 
   /** Phase 7: claim decision notice — same log-stub pattern, no real SMTP provider configured. */
@@ -62,6 +62,12 @@ export class MailService {
   }
 
   private log(to: string, subject: string, link: string): void {
+    if (this.config.get('NODE_ENV', { infer: true }) === 'production') {
+      this.logger.warn(
+        'Mail delivery is disabled. Configure a production mail provider.',
+      );
+      return;
+    }
     // No SMTP provider is configured in Phase 1: log the link so local/dev flows are testable end-to-end.
     this.logger.log(`[mail stub] to=${to} subject="${subject}" link=${link}`);
   }

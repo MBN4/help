@@ -2,30 +2,27 @@ services:
   postgres:
     image: postgis/postgis:16-3.4
     environment:
-      POSTGRES_USER: buisnez
-      POSTGRES_PASSWORD: buisnez
-      POSTGRES_DB: buisnez
-    ports: ['5544:5432']
+      POSTGRES_USER: ${POSTGRES_USER:-biznes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node scripts/setup-local.mjs}
+      POSTGRES_DB: ${POSTGRES_DB:-biznes}
+    ports: ['127.0.0.1:5544:5432']
     volumes: [postgres-data:/var/lib/postgresql/data]
   redis:
     image: redis:7-alpine
-    ports: ['6390:6379']
+    ports: ['127.0.0.1:6390:6379']
     volumes: [redis-data:/data]
   minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
+    image: bitnamilegacy/minio@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
+    command: /opt/bitnami/scripts/minio/run.sh
     environment:
-      MINIO_ROOT_USER: buisnez
-      MINIO_ROOT_PASSWORD: buisnez-dev-password
+      MINIO_CONSOLE_PORT_NUMBER: '9001'
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-biznes}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Run node scripts/setup-local.mjs}
     # Remapped from the default 9000/9001 — already bound by another project's MinIO on this machine.
     # See docs/PROGRESS.md's Phase 5 "Actually built vs. the docs" note.
-    ports: ['9102:9000', '9103:9001']
-    volumes: [minio-data:/data]
-  # meilisearch:
-  #   image: getmeili/meilisearch:latest
-  #   environment:
-  #     MEILI_MASTER_KEY: replace-with-a-long-random-key
-  #   ports: ["7700:7700"]
+    ports: ['127.0.0.1:9102:9000', '127.0.0.1:9103:9001']
+    volumes: [minio-data:/bitnami/minio/data]
+
 volumes:
   postgres-data:
   redis-data:

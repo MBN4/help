@@ -1,13 +1,14 @@
+import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import { hash } from '@node-rs/argon2';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { TokenService } from '../src/modules/auth/token.service';
 
-const CSRF_HEADER = ['X-Requested-With', 'buisnez-web'] as const;
+const CSRF_HEADER = ['X-Requested-With', 'biznes-web'] as const;
 
 /**
  * Backend e2e coverage for `POST/PATCH/DELETE /admin/taxonomy/areas` — despite docs/PROGRESS.md's Phase 7
@@ -42,7 +43,7 @@ describe('Admin taxonomy: areas (e2e)', () => {
     prisma = app.get(PrismaService);
     tokenService = app.get(TokenService);
 
-    const passwordHash = await hash('irrelevant-for-this-test');
+    const passwordHash = await hash(randomUUID());
     const [admin, moderator] = await Promise.all([
       prisma.user.create({
         data: {

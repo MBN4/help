@@ -31,8 +31,8 @@ export function FavoriteButton({
   const [pending, setPending] = React.useState(false);
 
   React.useEffect(() => {
-    setFavorited(favoriteIds.has(businessId));
-  }, [favoriteIds, businessId]);
+    if (!pending) setFavorited(favoriteIds.has(businessId));
+  }, [favoriteIds, businessId, pending]);
 
   if (!isAuthenticated) {
     return (
@@ -79,6 +79,7 @@ export function FavoriteButton({
       variant={favorited ? 'default' : 'outline'}
       size={variant === 'icon' ? 'icon' : 'sm'}
       onClick={handleClick}
+      disabled={pending}
       aria-pressed={favorited}
       aria-label={favorited ? t('saved') : t('save')}
     >

@@ -1,6 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { Role } from '@buisnez/database';
+import { Role } from '@biznes/database';
 import { hash } from '@node-rs/argon2';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
@@ -26,7 +27,7 @@ describe('Admin RBAC (e2e)', () => {
     prisma = app.get(PrismaService);
     tokenService = app.get(TokenService);
 
-    const passwordHash = await hash('irrelevant-for-this-test');
+    const passwordHash = await hash(randomUUID());
     const customer = await prisma.user.create({
       data: {
         email: customerEmail,

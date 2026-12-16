@@ -24,17 +24,12 @@ import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils/cn';
 
 const PRICE_TIERS = ['ONE', 'TWO', 'THREE', 'FOUR'] as const;
-const PRICE_SYMBOL: Record<string, string> = {
-  ONE: '$',
-  TWO: '$$',
-  THREE: '$$$',
-  FOUR: '$$$$',
-};
 const RATING_OPTIONS = [4, 3, 2, 1];
 const FEATURES_PREVIEW = 6;
 
 export function FilterPanel(): React.ReactElement {
   const t = useTranslations('search');
+  const price = useTranslations('priceTier');
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -197,7 +192,11 @@ export function FilterPanel(): React.ReactElement {
 
       <div className="space-y-1.5">
         <Label>{t('priceLevel')}</Label>
-        <div className="flex gap-2" role="group" aria-label={t('priceLevel')}>
+        <div
+          className="grid grid-cols-2 gap-2"
+          role="group"
+          aria-label={t('priceLevel')}
+        >
           {PRICE_TIERS.map((tier) => {
             const active = selectedPriceLevels.has(tier);
             return (
@@ -215,7 +214,7 @@ export function FilterPanel(): React.ReactElement {
                     : 'border-border bg-card text-ink hover:bg-brand-100',
                 )}
               >
-                {PRICE_SYMBOL[tier]}
+                {price(tier)}
               </button>
             );
           })}

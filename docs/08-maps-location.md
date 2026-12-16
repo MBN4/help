@@ -8,8 +8,7 @@ the `Prisma.sql` fragments `GeoService` exposes; it does not write its own geogr
 
 `GeoService.geocodeAddress(address: string): Promise<{ lat: number; lng: number } | null>`
 
-- Calls the Google Geocoding API (`region=pk` biasing) using `GOOGLE_MAPS_API_KEY` (already defined in
-  `.env.example` from Phase 0; no new env var).
+- Calls the Google Geocoding API (`region=pk` biasing) using `GOOGLE_MAPS_API_KEY` (optional, configured in the API environment).
 - **Stubbed when the key is absent**: `GOOGLE_MAPS_API_KEY=''` in this environment (no key has been issued
   yet). `geocodeAddress` checks for a non-empty key up front and returns `null` immediately when missing,
   logging once at startup that geocoding is disabled. This keeps the method's contract stable for whenever a

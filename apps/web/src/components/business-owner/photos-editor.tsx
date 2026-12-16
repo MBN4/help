@@ -2,9 +2,10 @@
 
 import * as React from 'react';
 import Image from 'next/image';
+import { listingImage } from '@/lib/utils/listing-image';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { UploadedPhoto } from '@buisnez/shared';
+import type { UploadedPhoto } from '@biznes/shared';
 import {
   ApiError,
   addBusinessPhoto,
@@ -98,7 +99,7 @@ export function PhotosEditor({
             className="relative h-24 w-24 overflow-hidden rounded-md border border-border"
           >
             <Image
-              src={photo.thumbUrl ?? photo.url}
+              src={listingImage(photo.thumbUrl ?? photo.url)}
               alt={photo.caption ?? ''}
               fill
               sizes="96px"

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import {
   businessSearchQuerySchema,
   type BusinessSearchQuery,
-} from '@buisnez/shared';
+} from '@biznes/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getCity, searchBusinesses } from '@/lib/api';
 import { DEFAULT_CITY_SLUG } from '@/lib/constants';
@@ -119,15 +119,20 @@ export default async function SearchPage({
           Same `SearchMapToggle` component and data as before this pass; below `lg` it still behaves as a
           toggle (see that component's own comment for why marker hover-highlighting wasn't added — no
           Maps key exists in this environment to verify it against a real map). */}
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr_380px]">
-        <aside className="hidden lg:sticky lg:top-32 lg:block lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto lg:pe-2">
+      <div className="grid gap-6 lg:grid-cols-[210px_minmax(0,1fr)_28%] xl:grid-cols-[230px_minmax(0,1fr)_30%]">
+        <aside
+          aria-label={t('filters')}
+          className="hidden rounded-2xl border border-border p-4 lg:sticky lg:top-32 lg:block lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto lg:pe-4"
+        >
           <FilterPanel />
         </aside>
 
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="font-display text-h2">{t('title')}</h1>
+              <h1 className="font-display text-h2">
+                {query.q ? `Results for “${query.q}”` : t('title')}
+              </h1>
               <p className="text-sm text-muted-foreground">
                 {t('resultsCount', { count: meta?.total ?? businesses.length })}
               </p>
@@ -173,7 +178,7 @@ export default async function SearchPage({
           />
         </div>
 
-        <aside className="hidden lg:block">
+        <aside aria-label="Business locations" className="hidden lg:block">
           <div className="sticky top-32">
             <SearchMapToggle
               businesses={businesses}

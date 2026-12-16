@@ -1,5 +1,6 @@
 import Image from 'next/image';
-import type { BusinessPhoto } from '@buisnez/shared';
+import { listingImage } from '@/lib/utils/listing-image';
+import type { BusinessPhoto } from '@biznes/shared';
 
 export function PhotoGallery({
   photos,
@@ -20,7 +21,7 @@ export function PhotoGallery({
           className="relative aspect-square overflow-hidden rounded-lg bg-muted"
         >
           <Image
-            src={photo.url}
+            src={listingImage(photo.url)}
             alt={photo.caption ?? businessName}
             fill
             sizes="(min-width: 640px) 20vw, 33vw"

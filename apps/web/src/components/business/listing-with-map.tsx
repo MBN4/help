@@ -1,4 +1,4 @@
-import type { BusinessSummary } from '@buisnez/shared';
+import type { BusinessSummary } from '@biznes/shared';
 import { SearchMapToggle } from '@/components/search/search-map-toggle';
 
 /** Fallback view (centre of Pakistan) when none of the listed businesses has coordinates. */

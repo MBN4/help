@@ -1,5 +1,11 @@
 # Authentication & Roles
 
+## Sign-in and account switching
+
+The [local setup guide](../README.md#local-sign-in) lists demo identities and credential keys. All credentials stay outside Git. Opening an admin URL without staff privileges goes to the sign-in form with a return path. A customer login cannot grant admin access. A successful staff switch reloads the destination to clear client-side account state. Moderators cannot access user or taxonomy administration.
+
+Set distinct, randomly generated access and refresh signing keys of at least 32 characters each. Rotating both signs out existing sessions. Passwords are hashed before storage. The local mail stub logs verification and reset URLs for development, so protect local logs. Production requires a mail provider and suppresses those URLs.
+
 ## Roles
 
 `Role` enum on `User`: `CUSTOMER` (default on register), `BUSINESS_OWNER`, `MODERATOR` (added Phase 7),
@@ -85,7 +91,7 @@ is a random UUID minted per token.
 
 Cookie-based auth means browsers attach `access_token`/`refresh_token` to cross-site requests automatically;
 `SameSite=Lax` blocks most of that but isn't a complete defense alone. Every mutating request (any method
-other than `GET`/`HEAD`/`OPTIONS`) additionally requires a `X-Requested-With: buisnez-web` header
+other than `GET`/`HEAD`/`OPTIONS`) additionally requires a `X-Requested-With: biznes-web` header
 (`CsrfGuard`, bound globally, runs before `JwtAuthGuard`) — a cross-site form/script/image tag cannot set a
 custom header, so this blocks CSRF with no extra token-issuing endpoint. The web client attaches it to every
 request (`apps/web/src/lib/api/client.ts`). The future mobile app authenticates via the `Authorization` header
@@ -127,7 +133,7 @@ request rather than a DB hit:
 
 ## Endpoints (`apps/api/src/modules/auth`)
 
-All under `/api/v1/auth`. Request/response bodies are Zod schemas from `@buisnez/shared` (`packages/shared/src/schemas`).
+All under `/api/v1/auth`. Request/response bodies are Zod schemas from `@biznes/shared` (`packages/shared/src/schemas`).
 
 | Method | Path               | Auth      | Notes                                                                                    |
 | ------ | ------------------ | --------- | ---------------------------------------------------------------------------------------- |

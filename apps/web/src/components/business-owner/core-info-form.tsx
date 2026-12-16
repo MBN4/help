@@ -2,10 +2,10 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import type { BusinessManageProfile } from '@buisnez/shared';
+import type { BusinessManageProfile } from '@biznes/shared';
 import { ApiError, updateBusinessInfo } from '@/lib/api';
 import { useCategoryTree } from '@/lib/hooks/use-categories';
-import type { CategoryNode } from '@buisnez/shared';
+import type { CategoryNode } from '@biznes/shared';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';

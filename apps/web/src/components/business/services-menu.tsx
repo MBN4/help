@@ -1,5 +1,5 @@
-import type { BusinessServiceItem } from '@buisnez/shared';
-import { formatPKR } from '@buisnez/shared';
+import type { BusinessServiceItem } from '@biznes/shared';
+import { formatPKR } from '@biznes/shared';
 import { useTranslations } from 'next-intl';
 
 export interface ServicesMenuProps {
